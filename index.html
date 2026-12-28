@@ -419,6 +419,15 @@
     <div id="itemsContainer"></div>
   </section>
 
+  <!-- Trinkets -->
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title tk-title">Trinkets</h2>
+      <span class="badge" id="tkCountBadge">0</span>
+    </div>
+    <div id="tkList"></div>
+  </section>
+
   <!-- Lista de Salas Custom -->
   <section class="card">
     <div class="card-header">
@@ -451,7 +460,7 @@
     </div>
     <pre class="code-preview" id="structurePreview"></pre>
   </section>
-<div id="tkList" class="box" style="margin-top:12px"></div></main>
+</main>
 
 <!-- Botón "+" -->
 <button class="fab" id="fabAdd" type="button" aria-label="Add">+</button>
@@ -1589,7 +1598,7 @@
     if (expSpan) expSpan.textContent = t.exportBtn;
     $("btnLang").textContent = lang === "es" ? "ES / EN" : "EN / ES";
 
-    const titles = document.querySelectorAll("main .card-title");
+    const titles = document.querySelectorAll("main .card-title:not(.tk-title)");
     if (titles[0]) titles[0].textContent = t.projectTitle;
     if (titles[1]) titles[1].textContent = t.itemsTitle;
     if (titles[2]) titles[2].textContent = t.roomsTitle;
@@ -2581,33 +2590,25 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
     return lines.join("\n");
   }
 
-  function renderPreview() {
+  let previewSeq = 0;
+  async function renderPreview() {
+    const seq = ++previewSeq;
     const pre = $("structurePreview");
     if (previewMode === "lua") { pre.textContent = generateMainLua(); $("btnTogglePreview").textContent = "Tree"; return; }
     $("btnTogglePreview").textContent = "main.lua";
-    const dir = getModDir();
-    const lines = [`${dir}/`, `├── metadata.xml`, `├── main.lua`];
-    if (state.items.length || state.rooms.length || state.entities.length) {
-      lines.push(`├── content/`);
-      if (state.items.length) lines.push(`│   ├── items.xml`);
-      if (generateCostumesXml()) lines.push(`│   ├── costumes2.xml`);
-      if (state.entities.length) lines.push(`│   ├── entities2.xml`);
-      if (generateItemPoolsXml()) lines.push(`│   ├── itempools.xml`);
-      if (state.rooms.length) {
-        const stbSet = new Set();
-        state.rooms.forEach((rm) => getTargetStbFiles(rm).forEach((f) => stbSet.add(f)));
-        lines.push(`│   └── rooms/`);
-        Array.from(stbSet).forEach((f) => lines.push(`│       ├── ${f}`));
-      }
-      if (state.items.some((i) => i.sprite?.dataUrl) || state.entities.some((e) => e.sprite?.dataUrl || e.anm2?.content || e.bossPortrait?.dataUrl || e.bossTitle?.dataUrl)) {
-        lines.push(`└── resources/`);
-        lines.push(`    └── gfx/`);
-        if (state.items.some((i) => i.sprite?.dataUrl)) lines.push(`        ├── items/collectibles/`);
-        if (state.items.some((i) => i.costume?.anm2?.content || i.costume?.sprite?.dataUrl)) lines.push(`        ├── characters/`);
-        if (state.entities.some((e) => e.sprite?.dataUrl || e.anm2?.content)) lines.push(`        ├── monsters/`);
-        if (state.entities.some((e) => e.bossPortrait?.dataUrl || e.bossTitle?.dataUrl)) lines.push(`        └── ui/boss/`);
-      }
-    }
+    const tree = {};
+    const built = await buildModFiles();
+    if (seq !== previewSeq || previewMode === "lua") return;
+    built.files.forEach((f) => f.path.split("/").reduce((node, part) => (node[part] ||= {}), tree));
+    const lines = [];
+    (function walk(node, pad, root) {
+      const keys = Object.keys(node);
+      keys.forEach((k, n) => {
+        const last = n === keys.length - 1, folder = Object.keys(node[k]).length;
+        lines.push((root ? "" : pad + (last ? "└── " : "├── ")) + k + (folder ? "/" : ""));
+        walk(node[k], root ? "" : pad + (last ? "    " : "│   "), false);
+      });
+    })(tree, "", true);
     pre.textContent = lines.join("\n");
   }
 
@@ -3089,7 +3090,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
     const anim = (n, loop) => `<Animation Name="${n}" FrameNum="4" Loop="${loop}"><RootAnimation><Frame XPosition="0" YPosition="0" Delay="4" Visible="true" XScale="100" YScale="100" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/></RootAnimation><LayerAnimations><LayerAnimation LayerId="0" Visible="true"><Frame XPosition="0" YPosition="0" XPivot="${Math.floor(w / 2)}" YPivot="${h}" XCrop="0" YCrop="0" Width="${w}" Height="${h}" XScale="100" YScale="100" Delay="4" Visible="true" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/></LayerAnimation></LayerAnimations><NullAnimations/><Triggers/></Animation>`;
     return `<AnimatedActor><Info CreatedBy="TBOI Mod Creator" CreatedOn="" Version="1" Fps="30"/><Content><Spritesheets><Spritesheet Path="${escapeXml(sp.fileName)}" Id="0"/></Spritesheets><Layers><Layer Name="body" Id="0" SpritesheetId="0"/></Layers><Nulls/><Events/></Content><Animations DefaultAnimation="Idle">${anim("Idle", true)}${anim("Death", false)}</Animations></AnimatedActor>`;
   }
-  async function exportModZip() {
+  async function buildModFiles() {
     let i0 = 0;
     const dir = getModDir();
     const files = [{ path: `${dir}/metadata.xml`, content: generateMetadataXml() }, { path: `${dir}/main.lua`, content: generateMainLua() }, { path: `${dir}/tboi_creator_project.json`, content: JSON.stringify(state) }];
@@ -3160,7 +3161,15 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
       tracks.forEach((t) => files.push({ path: `${dir}/resources/music/${t.name}.ogg`, content: dataUrlToBytes(t.data) }));
       files.push({ path: `${dir}/content/music.xml`, content: `<music root="music/">\n${tracks.map((t) => `  <track name="${t.name}" path="${t.name}.ogg" loop="true"/>`).join("\n")}\n</music>\n` });
     }
-    (state.trinkets || []).forEach((t, i) => { if (t.sprite) files.push({ path: `${dir}/resources/gfx/items/trinkets/trinket_${i + 1}.png`, content: dataUrlToBytes(t.sprite) }); });
+    (state.trinkets || []).forEach((t, i) => {
+      const cv = document.createElement("canvas"); cv.width = cv.height = 32;
+      const g = cv.getContext("2d"); g.fillStyle = "#c0f"; g.fillRect(8, 8, 16, 16);
+      files.push({ path: `${dir}/resources/gfx/items/trinkets/trinket_${i + 1}.png`, content: dataUrlToBytes(t.sprite || cv.toDataURL("image/png")) });
+    });
+    return { dir, files };
+  }
+  async function exportModZip() {
+    const { dir, files } = await buildModFiles();
     const blob = buildZipBlob(files), url = URL.createObjectURL(blob), a = document.createElement("a");
     a.href = url; a.download = `${dir}.zip`; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
@@ -3411,7 +3420,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
           state.rooms = Array.isArray(parsed.rooms) ? parsed.rooms : [];
           state.entities = Array.isArray(parsed.entities) ? parsed.entities : [];
           state.trinkets = Array.isArray(parsed.trinkets) ? parsed.trinkets : [];
-          saveState(); syncMetaInputs(); applyLanguage(); renderItems(); renderRooms(); renderEntities();
+          saveState(); syncMetaInputs(); applyLanguage(); renderItems(); renderRooms(); renderEntities(); renderTrinkets();
           showToast("Proyecto importado desde .ZIP (datos completos)");
           return;
         }
@@ -3475,7 +3484,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
         });
         if (importedEnts.length) state.entities = importedEnts;
       }
-      saveState(); syncMetaInputs(); applyLanguage(); renderItems(); renderRooms(); renderEntities();
+      saveState(); syncMetaInputs(); applyLanguage(); renderItems(); renderRooms(); renderEntities(); renderTrinkets();
       showToast("Mod .ZIP importado (metadata/XML)");
     } catch (err) {
       showToast("Error al importar ZIP: " + (err.message || err));
@@ -3506,7 +3515,12 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
   const TK = ["name", "nameEs", "desc", "descEs", "eid", "eidEs", "customId", "damage", "tears", "speed", "range", "shotspeed", "luck", "mDamage", "mTears", "mSpeed", "coin", "heart", "key", "bomb", "ally", "lua"];
   function renderTrinkets() {
     state.trinkets ||= [];
-    $("tkList").innerHTML = "<h3>Trinkets</h3>" + (state.trinkets.map((t, i) => `<p>💍 ${escapeXml(t.name)} <button type="button" data-e="${i}">Editar</button> <button type="button" data-d="${i}">Eliminar</button></p>`).join("") || "<p>Sin trinkets</p>");
+    $("tkCountBadge").textContent = String(state.trinkets.length);
+    $("tkList").innerHTML = state.trinkets.length ? '<div class="item-list">' + state.trinkets.map((t, i) => `<div class="item-row">
+      <div class="item-sprite-preview">${t.sprite ? `<img src="${t.sprite}">` : "💍"}</div>
+      <div class="item-info"><div class="item-name">${escapeXml(t.name)}</div><div class="item-meta"><span class="tag">Trinket</span><span class="tag">ID: ${escapeXml(t.customId || "Auto")}</span></div></div>
+      <div class="item-actions"><button type="button" class="icon-btn" data-e="${i}">✎</button><button type="button" class="icon-btn danger" data-d="${i}">🗑</button></div></div>`).join("") + "</div>" : '<div class="empty-state">Sin trinkets</div>';
+    renderPreview();
   }
   function openTrinket(i) {
     tkIndex = i; const t = state.trinkets?.[i] || {}; tkSprite = t.sprite || null; $("tk_file").value = "";
@@ -3514,7 +3528,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
     closeModal("addMenuModal"); openModal("tkModal");
   }
   $("optAddTrinket").addEventListener("click", () => openTrinket(-1));
-  $("tk_file").addEventListener("change", (e) => { const r = new FileReader(); r.onload = () => { tkSprite = r.result; }; if (e.target.files[0]) r.readAsDataURL(e.target.files[0]); });
+  $("tk_file").addEventListener("change", (e) => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const cv = document.createElement("canvas"); cv.width = cv.height = 32; const k = Math.min(1, 32 / Math.max(im.width, im.height)), g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(im, (32 - im.width * k) / 2, (32 - im.height * k) / 2, im.width * k, im.height * k); tkSprite = cv.toDataURL("image/png"); }; im.src = r.result; }; if (e.target.files[0]) r.readAsDataURL(e.target.files[0]); });
   $("tk_save").addEventListener("click", () => {
     const t = Object.fromEntries(TK.map((k) => [k, $("tk_" + k).value.trim()])); t.sprite = tkSprite;
     if (!t.name) return showToast("Escribe un nombre para el ítem");
@@ -3522,7 +3536,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
     saveState(); renderTrinkets(); closeModal("tkModal");
   });
   $("tkList").addEventListener("click", (e) => {
-    const { e: ed, d } = e.target.dataset;
+    const { e: ed, d } = e.target.closest("button")?.dataset || {};
     if (ed !== undefined) openTrinket(+ed);
     if (d !== undefined && confirm(state.lang === "en" ? "Delete this trinket?" : "¿Eliminar este trinket?")) { state.trinkets.splice(+d, 1); saveState(); renderTrinkets(); }
   });
