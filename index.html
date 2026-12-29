@@ -428,6 +428,22 @@
     <div id="tkList"></div>
   </section>
 
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title tk-title">Consumibles</h2>
+      <span class="badge" id="coCountBadge">0</span>
+    </div>
+    <div id="coList"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title tk-title">Familiares</h2>
+      <span class="badge" id="fmCountBadge">0</span>
+    </div>
+    <div id="fmList"></div>
+  </section>
+
   <!-- Lista de Salas Custom -->
   <section class="card">
     <div class="card-header">
@@ -487,6 +503,8 @@
           <small>Grid 13×7 nativo sin StageAPI con puertas, obstáculos, ítems, enemigos y otros elementos.</small>
         </div>
       </button>
+      <button class="add-option" id="optAddConsumable" type="button"><div class="opt-icon">&#127183;</div><div><strong>Nuevo consumible</strong><small>Carta, runa o píldora.</small></div></button>
+      <button class="add-option" id="optAddFamiliar" type="button"><div class="opt-icon">&#128118;</div><div><strong>Nuevo familiar</strong><small>Sprite, movimiento, disparo y animaciones.</small></div></button>
       <button class="add-option" id="optAddTrinket" type="button"><div class="opt-icon">&#128141;</div><div><strong>Nuevo Trinket</strong><small>Sprite, textos EID, stats, drops, aliado y Lua.</small></div></button>
       <button class="add-option" id="optAddEntity" type="button">
         <div class="opt-icon">&#128126;</div>
@@ -663,11 +681,13 @@
             <option value="brimstone">Brimstone</option>
             <option value="lachryphagy">Lachryphagy (Absorber / TEAR_ABSORB)</option>
             <option value="haemolacria">Haemolacria (Explotar / TEAR_BURSTSPLIT)</option>
-          </select>
+          <option value="continuum">Continuum (cruzan la pantalla)</option><option value="punch">Knockout Drops (empuje)</option><option value="magnet">Magnéticas (Strange Attractor)</option><option value="double">Doble disparo (20/20)</option><option value="triple">Triple disparo (Inner Eye)</option><option value="quad">Cuádruple disparo (Mutant Spider)</option></select>
         </div>
+        <div class="field"><label for="tearLook">Aspecto de las lágrimas</label><select id="tearLook"><option value="">Sin cambio</option><option value="BLOOD">Sangre</option><option value="TOOTH">Diente</option><option value="METALLIC">Metálica</option><option value="BONE">Hueso</option><option value="ROCK">Roca</option><option value="COIN">Moneda</option><option value="NAIL">Clavo</option><option value="EGG">Huevo</option><option value="RAZOR">Navaja</option><option value="BOOGER">Moco</option><option value="DARK_MATTER">Materia oscura</option><option value="MYSTERIOUS">Misteriosa</option><option value="FIRE_MIND">Fuego</option></select></div>
         <div class="check-row">
           <label class="check-label"><input type="checkbox" id="tearSpectral"> <span>Espectrales (Spectral)</span></label>
           <label class="check-label"><input type="checkbox" id="tearPiercing"> <span>Penetrantes (Piercing)</span></label>
+          <label class="check-label"><input type="checkbox" id="tearExplosive"> <span>Explosivas (como Ipecac)</span></label>
         </div>
       </div>
 
@@ -680,6 +700,9 @@
       </div>
 
       <div class="sub-box"><h3 class="sub-box-title">Vida que otorga</h3><span class="hint">Pasivos: al recogerlo. Activos: en cada uso.</span><div class="grid grid-2"><div class="field"><label for="hp_maxhearts">Contenedores rojos</label><input type="number" id="hp_maxhearts" min="0" step="1" value="0"></div><div class="field"><label for="hp_hearts">Curación roja</label><input type="number" id="hp_hearts" min="0" step="1" value="0"></div><div class="field"><label for="hp_soul">Corazones de alma</label><input type="number" id="hp_soul" min="0" step="1" value="0"></div><div class="field"><label for="hp_black">Corazones negros</label><input type="number" id="hp_black" min="0" step="1" value="0"></div><div class="field"><label for="hp_eternal">Eternos (mitades)</label><input type="number" id="hp_eternal" min="0" step="1" value="0"></div><div class="field"><label for="hp_bone">De hueso</label><input type="number" id="hp_bone" min="0" step="1" value="0"></div><div class="field"><label for="hp_rotten">Podridos</label><input type="number" id="hp_rotten" min="0" step="1" value="0"></div><div class="field"><label for="hp_golden">Dorados</label><input type="number" id="hp_golden" min="0" step="1" value="0"></div></div></div>
+      <div class="field"><label for="itemAlly">Entidad aliada (type.variant.subtype)</label><input type="text" id="itemAlly"></div>
+      <label class="check-label"><input type="checkbox" id="itemThrow"> <span>Objeto lanzable (solo activos): el efecto ocurre al impactar</span></label>
+      <div class="field"><label for="itemCustomFam">Familiar custom que otorga</label><select id="itemCustomFam"></select></div>
       <div class="sub-box" id="secLua">
         <h3 class="sub-box-title">Lua personalizado</h3>
         <div class="field">
@@ -850,6 +873,8 @@
 </div>
 
 <!-- Modal: Editor de Enemigo / Boss -->
+<div class="overlay" id="famModal"><div class="sheet"><div class="sheet-header"><h2>Editor de familiar</h2><button class="icon-btn" type="button" data-close="famModal">&times;</button></div><div class="sheet-body"><div class="grid grid-2"><div class="field"><label for="fm_name">Nombre del familiar</label><input type="text" id="fm_name" step="0.1"></div><div class="field"><label for="fm_fid">ID / Variante (opcional)</label><input type="number" id="fm_fid" step="0.1"></div></div><div class="sub-box"><h3 class="sub-box-title">Sprite sheet y .anm2</h3><div class="field"><label>Sprite (.png)</label><input type="file" id="fm_png" accept="image/png"></div><div class="field"><label>.anm2</label><input type="file" id="fm_anm" accept=".anm2"></div><span class="hint" id="fm_files"></span></div><div class="sub-box"><h3 class="sub-box-title">Movimiento</h3><div class="field"><label for="fm_move">Tipo de movimiento</label><select id="fm_move"><option value="follow">Seguir al jugador</option><option value="roam">Caminar libremente</option><option value="chase">Perseguir enemigos</option><option value="orbit">Orbital</option></select></div><label class="check-label"><input type="checkbox" id="fm_fly"> <span>Puede flotar</span></label></div><div class="sub-box"><h3 class="sub-box-title">Ataque</h3><label class="check-label"><input type="checkbox" id="fm_shoots"> <span>Dispara lágrimas</span></label><div class="field"><label for="fm_look">Aspecto</label><select id="fm_look"><option value="">Lágrima normal</option><option value="BLOOD">Sangre</option><option value="BONE">Hueso</option><option value="TOOTH">Diente</option><option value="ROCK">Roca</option><option value="COIN">Moneda</option><option value="METALLIC">Metálica</option></select></div><div class="grid grid-2"><div class="field"><label for="fm_damage">Daño</label><input type="number" id="fm_damage" step="0.1"></div><div class="field"><label for="fm_rate">Cadencia (disparos/seg)</label><input type="number" id="fm_rate" step="0.1"></div><div class="field"><label for="fm_range">Rango (casillas)</label><input type="number" id="fm_range" step="0.1"></div><div class="field"><label for="fm_speed">Velocidad de disparo</label><input type="number" id="fm_speed" step="0.1"></div></div><label class="check-label"><input type="checkbox" id="fm_homing"> <span>Teledirigidas</span></label><label class="check-label"><input type="checkbox" id="fm_piercing"> <span>Penetrantes</span></label><label class="check-label"><input type="checkbox" id="fm_spectral"> <span>Espectrales</span></label></div><div class="sub-box"><h3 class="sub-box-title">Animaciones</h3><div class="field"><label for="fm_idle">Idle</label><select id="fm_idle"></select></div><div class="field"><label for="fm_walk">Caminata (opcional)</label><select id="fm_walk"></select></div><div class="field"><label for="fm_shoot">Ataque / disparo (opcional)</label><select id="fm_shoot"></select></div></div></div><div class="sheet-footer"><button class="btn" type="button" data-close="famModal">Cancelar</button><button class="btn btn-primary" type="button" id="fm_save">Guardar familiar</button></div></div></div>
+
 <div class="overlay" id="entityModal">
   <div class="sheet">
     <div class="sheet-header">
@@ -1131,7 +1156,7 @@
         <span class="hint">Usa nombres exactos de <code>SoundEffect</code> de Repentance (ej. <code>SOUND_MONSTER_ROAR_0</code>, <code>SOUND_BLOOD_LASER</code>).</span>
       </div>
 
-      <div class="field"><label for="atkSoundFile">Audio propio (.ogg, .wav, .mp3; reemplaza al del juego)</label>
+      <div class="field"><label for="atkSoundFile">Audio propio (.ogg, .wav, .mp3). Se añade como sonido nuevo del mod y suena en lugar del elegido arriba para este ataque.</label>
         <input type="file" id="atkSoundFile" accept=".ogg,.wav,.mp3,audio/*">
         <span class="hint" id="atkSoundName"></span> <button type="button" id="atkSoundClear">Quitar audio</button></div>
 
@@ -1214,7 +1239,7 @@
 
 <div class="toast" id="toast"></div>
 
-<div id="tkModal" class="ovl"><div class="box"><h2>Nuevo Trinket</h2><label>Nombre (Inglés) *<input id="tk_name" type="text" value="" step="0.1"></label><label>Nombre en Español<input id="tk_nameEs" type="text" value="" step="0.1"></label><label>Subtítulo (Inglés)<input id="tk_desc" type="text" value="" step="0.1"></label><label>Subtítulo en Español<input id="tk_descEs" type="text" value="" step="0.1"></label><label>Descripción EID (Inglés)<input id="tk_eid" type="text" value="" step="0.1"></label><label>Descripción EID en Español<input id="tk_eidEs" type="text" value="" step="0.1"></label><label>ID numérico (opcional)<input id="tk_customId" type="text" value="" step="0.1"></label><label>Sprite del trinket (.png)<input type="file" id="tk_file" accept="image/png"></label><div class="g2"><label>Daño +/-<input id="tk_damage" type="number" value="0" step="0.1"></label><label>Lágrimas +/-<input id="tk_tears" type="number" value="0" step="0.1"></label><label>Velocidad +/-<input id="tk_speed" type="number" value="0" step="0.1"></label><label>Rango +/-<input id="tk_range" type="number" value="0" step="0.1"></label><label>Vel. lágrima +/-<input id="tk_shotspeed" type="number" value="0" step="0.1"></label><label>Suerte +/-<input id="tk_luck" type="number" value="0" step="0.1"></label><label>Daño %<input id="tk_mDamage" type="number" value="0" step="0.1"></label><label>Lágrimas %<input id="tk_mTears" type="number" value="0" step="0.1"></label><label>Velocidad %<input id="tk_mSpeed" type="number" value="0" step="0.1"></label><label>Monedas extra al limpiar (%)<input id="tk_coin" type="number" value="0" step="0.1"></label><label>Corazones extra (%)<input id="tk_heart" type="number" value="0" step="0.1"></label><label>Llaves extra (%)<input id="tk_key" type="number" value="0" step="0.1"></label><label>Bombas extra (%)<input id="tk_bomb" type="number" value="0" step="0.1"></label></div><label>Entidad aliada (type.variant.subtype)<input id="tk_ally" type="text" value="" step="0.1"></label><label>Código Lua propio<textarea id="tk_lua" placeholder="-- Variables: player, trinketID"></textarea></label><button type="button" id="tk_save">Guardar Trinket</button> <button type="button" class="x">Cancelar</button></div></div><div id="guide" class="ovl"><div class="box"><h2 data-es="Guía rápida" data-en="Quick guide">Guía rápida</h2><div class="art">🗂️ 📦 → 🎮</div><h3 data-es="1. Exportar" data-en="1. Export">1. Exportar</h3><p data-es="Pulsa Exportar .ZIP y descomprime en la carpeta mods. Borra antes la versión anterior." data-en="Tap Export .ZIP and unzip into the mods folder. Delete the old version first.">Pulsa Exportar .ZIP y descomprime en la carpeta mods. Borra antes la versión anterior.</p><div class="art">➕ → 🗡️ 💍 🚪 👾</div><h3 data-es="2. Crear" data-en="2. Create">2. Crear</h3><p data-es="El botón de añadir crea ítems, trinkets, salas y enemigos." data-en="The add button creates items, trinkets, rooms and enemies.">El botón de añadir crea ítems, trinkets, salas y enemigos.</p><div class="art">🧱🧱🚪
+<div id="tkModal" class="ovl"><div class="box"><h2>Nuevo Trinket</h2><label>Nombre (Inglés) *<input id="tk_name" type="text" value="" step="0.1"></label><label>Nombre en Español<input id="tk_nameEs" type="text" value="" step="0.1"></label><label>Subtítulo (Inglés)<input id="tk_desc" type="text" value="" step="0.1"></label><label>Subtítulo en Español<input id="tk_descEs" type="text" value="" step="0.1"></label><label>Descripción EID (Inglés)<input id="tk_eid" type="text" value="" step="0.1"></label><label>Descripción EID en Español<input id="tk_eidEs" type="text" value="" step="0.1"></label><label>ID numérico (opcional)<input id="tk_customId" type="text" value="" step="0.1"></label><label>Sprite del trinket (.png)<input type="file" id="tk_file" accept="image/png"></label><div class="g2"><label>Daño +/-<input id="tk_damage" type="number" value="0" step="0.1"></label><label>Lágrimas +/-<input id="tk_tears" type="number" value="0" step="0.1"></label><label>Velocidad +/-<input id="tk_speed" type="number" value="0" step="0.1"></label><label>Rango +/-<input id="tk_range" type="number" value="0" step="0.1"></label><label>Vel. lágrima +/-<input id="tk_shotspeed" type="number" value="0" step="0.1"></label><label>Suerte +/-<input id="tk_luck" type="number" value="0" step="0.1"></label><label>Daño %<input id="tk_mDamage" type="number" value="0" step="0.1"></label><label>Lágrimas %<input id="tk_mTears" type="number" value="0" step="0.1"></label><label>Velocidad %<input id="tk_mSpeed" type="number" value="0" step="0.1"></label><label>Monedas extra al limpiar (%)<input id="tk_coin" type="number" value="0" step="0.1"></label><label>Corazones extra (%)<input id="tk_heart" type="number" value="0" step="0.1"></label><label>Llaves extra (%)<input id="tk_key" type="number" value="0" step="0.1"></label><label>Bombas extra (%)<input id="tk_bomb" type="number" value="0" step="0.1"></label></div><label>Entidad aliada (type.variant.subtype)<input id="tk_ally" type="text" value="" step="0.1"></label><label>Código Lua propio<textarea id="tk_lua" placeholder="-- Variables: player, trinketID"></textarea></label><button type="button" id="tk_save">Guardar Trinket</button> <button type="button" class="x">Cancelar</button></div></div><div id="coModal" class="ovl"><div class="box"><h2>Editor de consumibles</h2><label>Tipo<select id="co_kind"><option value="card">Carta</option><option value="rune">Runa</option><option value="pill">Píldora</option></select></label><label>Nombre (Inglés) *<input id="co_name" type="text" step="0.1"></label><label>Nombre en Español<input id="co_nameEs" type="text" step="0.1"></label><label>Subtítulo (Inglés)<input id="co_desc" type="text" step="0.1"></label><label>Subtítulo en Español<input id="co_descEs" type="text"></label><label>Descripción EID (Inglés)<input id="co_eid" type="text" step="0.1"></label><label>Descripción EID en Español<input id="co_eidEs" type="text" step="0.1"></label><label>Sprite (cartas y runas; las píldoras usan los colores del juego)<input type="file" id="co_file" accept="image/png"></label><div class="g2"><label>Daño +/-<input id="co_damage" type="number" step="0.1"></label><label>Lágrimas +/-<input id="co_tears" type="number" step="0.1"></label><label>Velocidad +/-<input id="co_speed" type="number" step="0.1"></label><label>Rango +/-<input id="co_range" type="number" step="0.1"></label><label>Vel. lágrima +/-<input id="co_shotspeed" type="number" step="0.1"></label><label>Suerte +/-<input id="co_luck" type="number" step="0.1"></label></div><label>Estado a enemigos<select id="co_status"><option value="">Ninguno</option><option value="poison">Veneno</option><option value="burn">Quemadura</option><option value="freeze">Congelar</option><option value="fear">Miedo</option><option value="confusion">Confusión</option><option value="charm">Encanto</option></select></label><label>Generar pickups<select id="co_pickup"><option value="">Ninguno</option><option value="20">Monedas</option><option value="10">Corazones</option><option value="30">Llaves</option><option value="40">Bombas</option></select></label><label>Cantidad<input id="co_pickupCount" type="number" step="0.1"></label><label>Generar entidad (ID)<input id="co_entity" type="text" step="0.1"></label><label class="check-label"><input type="checkbox" id="co_friendly"> <span>Aliada</span></label><label>Voz del narrador<select id="co_voice"><option value="">Ninguno</option><option value="1">El Loco</option><option value="2">El Mago</option><option value="3">La Sacerdotisa</option><option value="4">La Emperatriz</option><option value="5">El Emperador</option><option value="6">El Hierofante</option><option value="7">Los Amantes</option><option value="8">El Carro</option><option value="9">La Justicia</option><option value="10">El Ermitaño</option><option value="11">La Rueda de la Fortuna</option><option value="12">La Fuerza</option><option value="13">El Colgado</option><option value="14">La Muerte</option><option value="15">La Templanza</option><option value="16">El Diablo</option><option value="17">La Torre</option><option value="18">La Estrella</option><option value="19">La Luna</option><option value="20">El Sol</option><option value="21">El Juicio</option><option value="22">El Mundo</option></select></label><label>Audio propio (tiene prioridad)<input type="file" id="co_sound" accept=".ogg,.wav,.mp3,audio/*"></label><label>Código Lua propio<textarea id="co_lua" placeholder="-- Variables: player, useFlags"></textarea></label><button type="button" id="co_save">Guardar consumible</button> <button type="button" class="x">Cancelar</button></div></div><div id="guide" class="ovl"><div class="box"><h2 data-es="Guía rápida" data-en="Quick guide">Guía rápida</h2><div class="art">🗂️ 📦 → 🎮</div><h3 data-es="1. Exportar" data-en="1. Export">1. Exportar</h3><p data-es="Pulsa Exportar .ZIP y descomprime en la carpeta mods. Borra antes la versión anterior." data-en="Tap Export .ZIP and unzip into the mods folder. Delete the old version first.">Pulsa Exportar .ZIP y descomprime en la carpeta mods. Borra antes la versión anterior.</p><div class="art">➕ → 🗡️ 💍 🚪 👾</div><h3 data-es="2. Crear" data-en="2. Create">2. Crear</h3><p data-es="El botón de añadir crea ítems, trinkets, salas y enemigos." data-en="The add button creates items, trinkets, rooms and enemies.">El botón de añadir crea ítems, trinkets, salas y enemigos.</p><div class="art">🧱🧱🚪
 🧱👾🧱</div><h3 data-es="3. Salas" data-en="3. Rooms">3. Salas</h3><p data-es="Un enemigo solo aparece si está dentro de una sala (o es boss con sus pisos). Pon peso alto para probar." data-en="An enemy only appears if it is inside a room (or is a boss with floors). Use a high weight to test.">Un enemigo solo aparece si está dentro de una sala (o es boss con sus pisos). Pon peso alto para probar.</p><div class="art">👾 ⚔ 🆚</div><h3 data-es="4. Bosses" data-en="4. Bosses">4. Bosses</h3><p data-es="Para pantalla VS y música marca la opción StageAPI y activa ese mod en el juego." data-en="For VS screen and music check the StageAPI option and enable that mod in game.">Para pantalla VS y música marca la opción StageAPI y activa ese mod en el juego.</p><div class="art">💾 ⚠</div><h3 data-es="Importante" data-en="Important">Importante</h3><p data-es="Guarda el .ZIP como respaldo: los audios e imágenes pueden llenar el navegador." data-en="Keep the .ZIP as a backup: audio and images can fill browser storage.">Guarda el .ZIP como respaldo: los audios e imágenes pueden llenar el navegador.</p><button type="button" class="x" data-es="Entendido" data-en="Got it">Entendido</button></div></div>
 
 <script>
@@ -1510,6 +1535,8 @@
           state.rooms = Array.isArray(parsed.rooms) ? parsed.rooms : [];
           state.entities = Array.isArray(parsed.entities) ? parsed.entities : [];
           state.trinkets = Array.isArray(parsed.trinkets) ? parsed.trinkets : [];
+          state.consumables = Array.isArray(parsed.consumables) ? parsed.consumables : [];
+          state.familiars = Array.isArray(parsed.familiars) ? parsed.familiars : [];
         }
       }
     } catch (e) {}
@@ -1976,8 +2003,8 @@
     if (s.range || (m.range && m.range !== 0)) caches.push("range");
     if (s.shotSpeed || (m.shotSpeed && m.shotSpeed !== 0)) caches.push("shotspeed");
     if (s.luck || (m.luck && m.luck !== 0)) caches.push("luck");
-    if (t.type !== "none" || t.spectral || t.piercing) caches.push("tearflag");
-    if (it.familiars && it.familiars.length) caches.push("familiars");
+    if (t.type !== "none" || t.spectral || t.piercing || t.explosive) caches.push("tearflag");
+    if ((it.familiars && it.familiars.length) || it.customFam) caches.push("familiars");
     return caches;
   }
 
@@ -1998,7 +2025,7 @@
     if (!state.items.length && !(state.trinkets || []).length) return "";
     const lines = [`<items gfxroot="gfx/items/" version="1">`];
     state.items.forEach((item, idx) => {
-      const tag = item.type === "active" ? "active" : "passive";
+      const tag = item.type === "active" ? "active" : (item.type === "familiar" || item.familiars?.length || item.customFam) ? "familiar" : "passive";
       const gfx = sanitizeItemGfxName(item, idx);
       const attrs = [];
       attrs.push(`id="${localItemId(item)}"`);
@@ -2083,6 +2110,79 @@
     if (state.meta.stageapi) state.entities.forEach((e) => { if (e.isBoss && e.music && !out.some((t) => t.data === e.music.data)) out.push({ data: e.music.data, name: `${getModDir()}_music_${out.length + 1}` }); });
     return out;
   }
+  function pushTears(lines) {
+    const shots = { double: 1, triple: 2, quad: 3 };
+    const list = state.items.filter((it) => it.tears?.look || shots[it.tears?.type]);
+    if (!list.length) return;
+    lines.push(`local extraShot = false`, `function mod:CustomTears(tear)`, `    local player = tear.SpawnerEntity and tear.SpawnerEntity:ToPlayer()`, `    if not player then return end`);
+    list.forEach((it) => { if (it.tears.look) lines.push(`    if player:HasCollectible(ITEMS.${itemKey(it)}) and TearVariant.${it.tears.look} then tear:ChangeVariant(TearVariant.${it.tears.look}) end`); });
+    lines.push(`    if extraShot then return end`, `    local extra = 0`);
+    list.forEach((it) => { if (shots[it.tears.type]) lines.push(`    if player:HasCollectible(ITEMS.${itemKey(it)}) then extra = math.max(extra, ${shots[it.tears.type]}) end`); });
+    lines.push(`    if extra == 0 then return end`, `    extraShot = true`, `    local side = tear.Velocity:Normalized():Rotated(90)`,
+      `    local pos, vel = tear.Position, tear.Velocity`,
+      `    for i = 0, extra do`, `        local k = i - extra / 2`, `        local angle = extra == 1 and 0 or k * 8`,
+      `        local p, v = pos + side * (k * 8), vel:Rotated(angle)`,
+      `        if i == 0 then tear.Position, tear.Velocity = p, v else player:FireTear(p, v, false, true, false) end`,
+      `    end`, `    extraShot = false`, `end`, `mod:AddCallback(ModCallbacks.MC_POST_FIRE_TEAR, mod.CustomTears)`, ``);
+  }
+  function blankPng(color) { const cv = document.createElement("canvas"); cv.width = cv.height = 32; if (color) { const g = cv.getContext("2d"); g.fillStyle = color; g.fillRect(8, 4, 16, 24); } return cv.toDataURL("image/png"); }
+  function cardFronts(cards) {
+    const frame = (i) => `<Animation Name="${escapeXml(cards[i].c.name)}" FrameNum="1" Loop="false"><RootAnimation><Frame XPosition="0" YPosition="0" Delay="1" Visible="true" XScale="100" YScale="100" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/></RootAnimation><LayerAnimations><LayerAnimation LayerId="${i}" Visible="true"><Frame XPosition="0" YPosition="0" XPivot="16" YPivot="16" XCrop="0" YCrop="0" Width="32" Height="32" XScale="100" YScale="100" Delay="1" Visible="true" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/></LayerAnimation></LayerAnimations><NullAnimations/><Triggers/></Animation>`;
+    return `<AnimatedActor><Info CreatedBy="TMOI" CreatedOn="" Version="1" Fps="30"/><Content><Spritesheets>${cards.map((x, n) => `<Spritesheet Path="consumables/c${x.i + 1}.png" Id="${n}"/>`).join("")}</Spritesheets><Layers>${cards.map((x, n) => `<Layer Name="l${n}" Id="${n}" SpritesheetId="${n}"/>`).join("")}</Layers><Nulls/><Events/></Content><Animations DefaultAnimation="${escapeXml(cards[0].c.name)}">${cards.map((x, n) => frame(n)).join("")}</Animations></AnimatedActor>`;
+  }
+  const idParts = (v) => { const a = String(v).split(".").map((x) => parseInt(x, 10) || 0); return [a[0], a[1] || 0, a[2] || 0]; };
+  function pushThrow(lines, it, key) {
+    const i = state.items.indexOf(it) + 1;
+    lines.push(`function mod:OnUse_${key}(itemID, rng, player)`, `    local data = player:GetData()`, `    data.hold_${key} = not data.hold_${key}`,
+      `    player:AnimateCollectible(itemID, data.hold_${key} and "LiftItem" or "HideItem", "PlayerPickupSparkle")`, `    return { Discharge = false, Remove = false, ShowAnim = false }`, `end`,
+      `mod:AddCallback(ModCallbacks.MC_USE_ITEM, mod.OnUse_${key}, ITEMS.${key})`,
+      `function mod:Throw_${key}(player)`, `    local data, dir = player:GetData(), player:GetAimDirection()`, `    if not data.hold_${key} or dir:Length() < 0.1 then return end`,
+      `    data.hold_${key} = nil`, `    player:AnimateCollectible(ITEMS.${key}, "HideItem", "PlayerPickupSparkle")`,
+      `    local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, 0, 0, player.Position, dir:Normalized() * 10, player):ToTear()`, `    tear.CollisionDamage = player.Damage`,
+      `    tear:GetSprite():Load("gfx/throw_${i}.anm2", true)`, `    tear:GetSprite():Play("Idle", true)`, `    tear:GetData().throw_${key} = player`,
+      `    for slot = 0, 1 do`, `        if player:GetActiveItem(slot) == ITEMS.${key} then player:SetActiveCharge(0, slot) end`, `    end`, `end`,
+      `mod:AddCallback(ModCallbacks.MC_POST_PEFFECT_UPDATE, mod.Throw_${key})`,
+      `function mod:Hit_${key}(ent)`, `    local player = ent:GetData().throw_${key}`, `    if player then mod:Impact_${key}(ITEMS.${key}, player:GetCollectibleRNG(ITEMS.${key}), player, 0, ent.Position) end`, `end`,
+      `mod:AddCallback(ModCallbacks.MC_POST_ENTITY_REMOVE, mod.Hit_${key}, EntityType.ENTITY_TEAR)`);
+  }
+  function pushAllies(lines) {
+    state.items.forEach((it) => {
+      if (!it.ally) return;
+      const key = itemKey(it), [t, v, st] = idParts(it.ally);
+      lines.push(`function mod:Ally_${key}()`, `    for p = 0, Game():GetNumPlayers() - 1 do`, `        local player = Isaac.GetPlayer(p)`, `        if player:HasCollectible(ITEMS.${key}) then`, `            local found = false`,
+        `            for _, e in ipairs(Isaac.FindByType(${t}, ${v}, -1)) do`, `                if e:HasEntityFlags(EntityFlag.FLAG_FRIENDLY) then found = true end`, `            end`,
+        `            if not found then`, `                local e = Isaac.Spawn(${t}, ${v}, ${st}, player.Position, Vector.Zero, player)`, `                e:AddCharmed(EntityRef(player), -1)`,
+        `                e:AddEntityFlags(EntityFlag.FLAG_FRIENDLY | EntityFlag.FLAG_PERSISTENT)`, `            end`, `        end`, `    end`, `end`, `mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.Ally_${key})`, ``);
+    });
+  }
+  function pushConsumables(lines) {
+    (state.consumables || []).forEach((c, i) => {
+      const k = `C${i + 1}`, pill = c.kind === "pill", n = (v) => parseFloat(v) || 0, name = escapeLua(c.name);
+      lines.push(`local ${k} = Isaac.${pill ? "GetPillEffectByName" : "GetCardIdByName"}("${name}")`, `function mod:Use_${k}(id, player, useFlags)`);
+      const own = customSounds().find((x) => x.a === c);
+      if (c.nameEs || c.descEs) lines.push(`    if Options.Language == "es" then Game():GetHUD():ShowItemText("${escapeLua(c.nameEs || c.name)}", "${escapeLua(c.descEs || c.desc || "")}") end`);
+      if (own) lines.push(`    SFXManager():Play(Isaac.GetSoundIdByName("${own.name}"))`);
+      else if (n(c.voice)) lines.push(`    local voice = Isaac.GetItemConfig():GetCard(${n(c.voice)}).AnnouncerVoice`, `    if voice > 0 then SFXManager():Play(voice) end`);
+      const stats = ["damage", "tears", "speed", "range", "shotspeed", "luck"].filter((f) => n(c[f]));
+      if (stats.length) lines.push(`    local d = player:GetData()`, `    d.n_${k} = (d.n_${k} or 0) + 1`, `    player:AddCacheFlags(CacheFlag.CACHE_ALL)`, `    player:EvaluateItems()`);
+      const fx = { poison: "e:AddPoison(ref, 90, player.Damage)", burn: "e:AddBurn(ref, 90, player.Damage)", freeze: "e:AddFreeze(ref, 90)", fear: "e:AddFear(ref, 90)", confusion: "e:AddConfusion(ref, 90, false)", charm: "e:AddCharmed(ref, 150)" }[c.status];
+      if (fx) lines.push(`    local ref = EntityRef(player)`, `    for _, e in ipairs(Isaac.GetRoomEntities()) do`, `        if e:IsVulnerableEnemy() then ${fx} end`, `    end`);
+      const spawn = (t, v, st, count, friendly) => lines.push(`    for i = 1, ${count} do`, `        local e = Isaac.Spawn(${t}, ${v}, ${st}, Game():GetRoom():FindFreePickupSpawnPosition(player.Position, 0, true), Vector.Zero, player)`, ...(friendly ? [`        e:AddCharmed(EntityRef(player), -1)`, `        e:AddEntityFlags(EntityFlag.FLAG_FRIENDLY | EntityFlag.FLAG_PERSISTENT)`] : []), `    end`);
+      if (n(c.pickup)) spawn(5, n(c.pickup), 0, Math.max(1, n(c.pickupCount)), false);
+      if (c.entity) spawn(...idParts(c.entity), 1, !!c.friendly);
+      if ((c.lua || "").trim()) lines.push(...c.lua.split("\n").map((l) => `    ${l}`));
+      lines.push(`end`, `mod:AddCallback(ModCallbacks.${pill ? "MC_USE_PILL" : "MC_USE_CARD"}, mod.Use_${k}, ${k})`);
+      if (stats.length) {
+        lines.push(`function mod:Cache_${k}(player, flag)`, `    local m = player:GetData().n_${k} or 0`);
+        [["damage", "DAMAGE", "Damage", 1], ["speed", "SPEED", "MoveSpeed", 1], ["range", "RANGE", "TearRange", 40], ["shotspeed", "SHOTSPEED", "ShotSpeed", 1], ["luck", "LUCK", "Luck", 1]].forEach(([f, cf, p, u]) => { if (n(c[f])) lines.push(`    if flag == CacheFlag.CACHE_${cf} then player.${p} = player.${p} + ${n(c[f]) * u} * m end`); });
+        if (n(c.tears)) lines.push(`    if flag == CacheFlag.CACHE_FIREDELAY then player.MaxFireDelay = 30 / math.max(0.1, 30 / (player.MaxFireDelay + 1) + ${n(c.tears)} * m) - 1 end`);
+        lines.push(`end`, `mod:AddCallback(ModCallbacks.MC_EVALUATE_CACHE, mod.Cache_${k})`);
+      }
+      if (!pill) lines.push(`function mod:Look_${k}(pickup)`, `    if pickup.SubType ~= ${k} then return end`, `    local s = pickup:GetSprite()`, `    s:Load("gfx/consumable_${i + 1}.anm2", true)`, `    s:Play("Appear", true)`, `end`, `mod:AddCallback(ModCallbacks.MC_POST_PICKUP_INIT, mod.Look_${k}, PickupVariant.PICKUP_TAROTCARD)`);
+      const eid = (txt, nm, lang) => { if (txt) lines.push(`if EID then EID:${pill ? "addPill" : "addCard"}(${k}, "${escapeLua(txt)}", "${escapeLua(nm)}", "${lang}") end`); };
+      eid(c.eid, c.name, "en_us"); eid(c.eidEs, c.nameEs || c.name, "spa"); lines.push(``);
+    });
+  }
   function pushMusic(lines) {
     const tracks = musicTracks(); if (!tracks.length) return;
     const list = state.entities.filter((e) => e.isBoss && e.music).map((e) => `{ ${parseInt(e.id, 10)}, ${parseInt(e.variant, 10) || 0}, "${tracks.find((t) => t.data === e.music.data).name}" }`);
@@ -2120,6 +2220,45 @@
       eid(t.eid, t.name, "en_us"); eid(t.eidEs, t.nameEs || t.name, "spa"); lines.push(``);
     });
   }
+  const famIcon = (it) => (it.customFam || it.familiars?.length) ? "{{Collectible8}} " : "";
+  const famVariant = (f, i) => parseInt(f.fid, 10) || 900 + i;
+  function familiarXml(f, i) { return `  <entity anm2path="familiar_${i + 1}.anm2" baseHP="0" boss="0" champion="0" collisionDamage="${parseFloat(f.damage) || 0}" collisionMass="3" collisionRadius="10" friction="1" id="3" name="${escapeXml(f.name)}" numGridCollisionPoints="12" shadowSize="11" stageHP="0" variant="${famVariant(f, i)}"/>`; }
+  function pushFamiliars(lines) {
+    (state.familiars || []).forEach((f, i) => {
+      const k = `FAM${i + 1}`, n = (v, d) => parseFloat(v) || d, idle = escapeLua(f.idle || "Idle"), walk = escapeLua(f.walk || ""), shoot = escapeLua(f.shoot || "");
+      const owners = state.items.filter((it) => it.customFam === f.uid);
+      lines.push(`local ${k} = Isaac.GetEntityVariantByName("${escapeLua(f.name)}")`, `function mod:Init_${k}(fam)`, `    fam:GetSprite():Play("${idle}", true)`,
+        `    fam.GridCollisionClass = EntityGridCollisionClass.${f.fly ? "GRIDCOLL_WALLS" : "GRIDCOLL_GROUND"}`);
+      if (f.move === "follow") lines.push(`    fam:AddToFollowers()`);
+      if (f.move === "orbit") lines.push(`    fam:AddToOrbit(9${i % 10})`);
+      lines.push(`end`, `mod:AddCallback(ModCallbacks.MC_FAMILIAR_INIT, mod.Init_${k}, ${k})`, `function mod:Update_${k}(fam)`, `    local player, data, s = fam.Player, fam:GetData(), fam:GetSprite()`);
+      if (f.move === "follow") lines.push(`    fam:FollowParent()`);
+      else if (f.move === "orbit") lines.push(`    fam.OrbitDistance = Vector(40, 32)`, `    fam.OrbitSpeed = 0.045`, `    fam.Velocity = fam:GetOrbitPosition(player.Position + player.Velocity) - fam.Position`);
+      else if (f.move === "chase") lines.push(`    fam:PickEnemyTarget(600, 13)`, `    local goal = fam.Target and fam.Target.Position or player.Position`, `    local diff = goal - fam.Position`,
+        `    fam.Velocity = fam.Velocity * 0.8 + ((fam.Target or diff:Length() > 60) and diff:Normalized() * 1.1 or Vector.Zero)`);
+      else lines.push(`    data.t = (data.t or 0) - 1`, `    if data.t <= 0 or fam:CollidesWithGrid() then`, `        data.dir = Vector.FromAngle(math.random() * 360)`, `        data.t = math.random(30, 75)`, `    end`, `    fam.Velocity = fam.Velocity * 0.8 + data.dir * 0.8`);
+      lines.push(`    data.cool = (data.cool or 0) - 1`, `    data.anim = (data.anim or 0) - 1`);
+      if (f.shoots) {
+        const speed = n(f.speed, 1) * 10, frames = Math.round(n(f.range, 6.5) * 40 / speed);
+        lines.push(`    local aim = player:GetAimDirection()`, `    if aim:Length() > 0.1 and data.cool <= 0 then`, `        local tear = fam:FireProjectile(aim:Normalized())`,
+          `        tear.Velocity = aim:Normalized() * ${speed}`, `        tear.CollisionDamage = ${n(f.damage, 3.5)}`, `        tear.FallingSpeed, tear.FallingAcceleration = 0, -0.1`, `        tear:GetData().maxFrames = ${frames}`);
+        [["homing", "HOMING"], ["piercing", "PIERCING"], ["spectral", "SPECTRAL"]].forEach(([p, fl]) => { if (f[p]) lines.push(`        tear:AddTearFlags(TearFlags.TEAR_${fl})`); });
+        if (f.look) lines.push(`        tear:ChangeVariant(TearVariant.${f.look})`);
+        lines.push(`        data.cool = ${Math.max(2, Math.round(30 / n(f.rate, 1.5)))}`, `        data.anim = 10`, ...(shoot ? [`        s:Play("${shoot}", true)`] : []), `    end`);
+      }
+      lines.push(`    if data.anim <= 0 then`, walk ? `        local a = fam.Velocity:Length() > 1 and "${walk}" or "${idle}"` : `        local a = "${idle}"`, `        if not s:IsPlaying(a) then s:Play(a, true) end`, `    end`, `end`,
+        `mod:AddCallback(ModCallbacks.MC_FAMILIAR_UPDATE, mod.Update_${k}, ${k})`);
+      if (owners.length) {
+        const count = owners.map((it) => `player:GetCollectibleNum(ITEMS.${itemKey(it)})`);
+        const passive = owners.filter((it) => it.type !== "active").map((it) => `player:GetCollectibleNum(ITEMS.${itemKey(it)})`);
+        lines.push(`function mod:Count_${k}(player)`, `    local n = ${passive.join(" + ") || "0"} + (player:GetData().use_${k} or 0)`,
+          `    player:CheckFamiliar(${k}, n, player:GetCollectibleRNG(ITEMS.${itemKey(owners[0])}))`, `end`, `mod:AddCallback(ModCallbacks.MC_EVALUATE_CACHE, mod.Count_${k}, CacheFlag.CACHE_FAMILIARS)`);
+        owners.filter((it) => it.type === "active").forEach((it) => { const u = `Spawn_${k}_${itemKey(it)}`; lines.push(`function mod:${u}(_, _, player)`, `    player:GetData().use_${k} = (player:GetData().use_${k} or 0) + 1`, `    player:AddCacheFlags(CacheFlag.CACHE_FAMILIARS)`, `    player:EvaluateItems()`, `end`, `mod:AddCallback(ModCallbacks.MC_PRE_USE_ITEM, mod.${u}, ITEMS.${itemKey(it)})`); });
+      }
+      lines.push(``);
+    });
+    if ((state.familiars || []).some((f) => f.shoots)) lines.push(`function mod:FamTearRange(tear)`, `    local m = tear:GetData().maxFrames`, `    if m and tear.FrameCount > m then tear:Die() end`, `end`, `mod:AddCallback(ModCallbacks.MC_POST_TEAR_UPDATE, mod.FamTearRange)`, ``);
+  }
   function generateMainLua() {
     const modName = escapeLua(state.meta.name || "My Mod");
     const lines = [
@@ -2129,7 +2268,7 @@
       ``
     ];
 
-    if (!state.items.length && !state.entities.length && !(state.trinkets || []).length) {
+    if (!state.items.length && !state.entities.length && !(state.trinkets || []).length && !(state.consumables || []).length && !(state.familiars || []).length) {
       lines.push(`-- Añade ítems o enemigos en el editor para generar su código Lua automáticamente.`);
       return lines.join("\n");
     }
@@ -2195,9 +2334,13 @@
             if (m.luck && m.luck !== 0) lines.push(`            player.Luck = player.Luck * (math.max(0, ${m.luck}) ^ count_${key})`);
             lines.push(`        end`);
           }
-          if (t.type !== "none" || t.spectral || t.piercing) {
+          if (t.type !== "none" || t.spectral || t.piercing || t.explosive) {
             lines.push(`        if cacheFlag == CacheFlag.CACHE_TEARFLAG then`);
+            if (t.type === "continuum") lines.push(`            player.TearFlags = player.TearFlags | TearFlags.TEAR_CONTINUUM | TearFlags.TEAR_SPECTRAL`);
+            if (t.type === "punch") lines.push(`            player.TearFlags = player.TearFlags | TearFlags.TEAR_PUNCH`);
+            if (t.type === "magnet") lines.push(`            player.TearFlags = player.TearFlags | (TearFlags.TEAR_ATTRACTOR or TearFlags.TEAR_MAGNET)`);
             if (t.spectral) lines.push(`            player.TearFlags = player.TearFlags | TearFlags.TEAR_SPECTRAL`);
+            if (t.explosive) lines.push(`            player.TearFlags = player.TearFlags | TearFlags.TEAR_EXPLOSIVE`);
             if (t.piercing) lines.push(`            player.TearFlags = player.TearFlags | TearFlags.TEAR_PIERCING`);
             if (t.type === "homing") lines.push(`            player.TearFlags = player.TearFlags | TearFlags.TEAR_HOMING`);
             if (t.type === "parasite") lines.push(`            player.TearFlags = player.TearFlags | TearFlags.TEAR_SPLIT`);
@@ -2235,7 +2378,7 @@
 
       state.items.filter((it) => it.type === "active").forEach((it) => {
         const key = itemKey(it);
-        lines.push(`function mod:OnUse_${key}(itemID, rng, player, flags, activeSlot, varData)`);
+        lines.push(it.throwable ? `function mod:Impact_${key}(itemID, rng, player, flags, hitPos)` : `function mod:OnUse_${key}(itemID, rng, player, flags, activeSlot, varData)`);
         heartCalls(it, HEARTS.map((h) => h[0])).forEach((c) => lines.push(`    ${c}`));
         lines.push(`    local function efecto()`);
         if (it.customLua && it.customLua.trim()) it.customLua.trim().split(/\r?\n/).forEach((ln) => lines.push(`        ${ln}`));
@@ -2245,7 +2388,8 @@
         lines.push(`    if res ~= nil then return res end`);
         lines.push(`    return true`);
         lines.push(`end`);
-        lines.push(`mod:AddCallback(ModCallbacks.MC_USE_ITEM, mod.OnUse_${key}, ITEMS.${key})`);
+        if (it.throwable) pushThrow(lines, it, key);
+        else lines.push(`mod:AddCallback(ModCallbacks.MC_USE_ITEM, mod.OnUse_${key}, ITEMS.${key})`);
         lines.push(``);
       });
 
@@ -2574,14 +2718,14 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
       `    for _, i in ipairs(list) do`, `        local g = room:GetGridEntity(i)`, `        if g and g:GetType() ~= GridEntityType.GRID_ROCK then`,
       `            room:RemoveGridEntity(i, 0, false)`, `            room:Update()`, `            room:SpawnGridEntity(i, GridEntityType.GRID_ROCK, 0, i + 1, 0)`, `        end`, `    end`, `end`,
       `mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.LockRocks)`, ``);
-    pushMusic(lines); pushTrinkets(lines);
+    pushTears(lines); pushMusic(lines); pushTrinkets(lines); pushAllies(lines); pushConsumables(lines); pushFamiliars(lines);
     const eidItems = state.items.filter((it) => it.eidEn || it.eidEs);
     if (eidItems.length) {
       lines.push(`if EID then`);
       eidItems.forEach((it) => {
         const key = itemKey(it);
-        if (it.eidEn) lines.push(`    EID:addCollectible(ITEMS.${key}, "${escapeLua(it.eidEn)}", "${escapeLua(it.name)}", "en_us")`);
-        if (it.eidEs) lines.push(`    EID:addCollectible(ITEMS.${key}, "${escapeLua(it.eidEs)}", "${escapeLua(it.nameEs || it.name)}", "spa")`);
+        if (it.eidEn) lines.push(`    EID:addCollectible(ITEMS.${key}, "${famIcon(it)}${escapeLua(it.eidEn)}", "${escapeLua(it.name)}", "en_us")`);
+        if (it.eidEs) lines.push(`    EID:addCollectible(ITEMS.${key}, "${famIcon(it)}${escapeLua(it.eidEs)}", "${escapeLua(it.nameEs || it.name)}", "spa")`);
       });
       lines.push(`end`);
       lines.push(``);
@@ -2628,6 +2772,8 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
   const HEARTS = [['maxhearts', 'AddMaxHearts', 2], ['hearts', 'AddHearts', 2], ['soul', 'AddSoulHearts', 2], ['black', 'AddBlackHearts', 2], ['eternal', 'AddEternalHearts', 1], ['bone', 'AddBoneHearts', 1], ['rotten', 'AddRottenHearts', 2], ['golden', 'AddGoldenHearts', 1]];
   function heartCalls(it, keys) { return HEARTS.filter(([k]) => keys.includes(k) && it.health?.[k] > 0).map(([k, fn, m]) => `player:${fn}(${it.health[k] * m})`); }
   function openItemModal(index) {
+    $("itemCustomFam").innerHTML = '<option value="">—</option>' + (state.familiars || []).map((f) => `<option value="${f.uid}">${escapeXml(f.name)}</option>`).join("");
+    $("itemCustomFam").value = state.items[index]?.customFam || "";
     HEARTS.forEach(([k]) => { $("hp_" + k).value = String(state.items[index]?.health?.[k] || 0); });
     $("editItemIndex").value = String(index); $("itemModalBody").scrollTop = 0;
     if (index >= 0) {
@@ -2648,8 +2794,8 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
         $(`stat${k}`).value = String(it.stats?.[key] ?? 0);
         $(`mult${k}`).value = String(it.mults?.[key] ?? 0);
       });
-      $("tearType").value = it.tears?.type || "none";
-      $("tearSpectral").checked = !!it.tears?.spectral; $("tearPiercing").checked = !!it.tears?.piercing;
+      $("tearType").value = it.tears?.type || "none"; $("tearLook").value = it.tears?.look || "";
+      $("tearSpectral").checked = !!it.tears?.spectral; $("tearPiercing").checked = !!it.tears?.piercing; $("tearExplosive").checked = !!it.tears?.explosive; $("itemAlly").value = it.ally || ""; $("itemThrow").checked = !!it.throwable;
       tempFamiliars = (it.familiars || []).map((f) => ({ ...f }));
       $("customLua").value = it.customLua || "";
     } else {
@@ -2659,7 +2805,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
       renderChips("poolChips", POOLS, ["treasure"]); renderChips("transChips", TRANSFORMATIONS, []);
       tempSprite = null; tempAnm2 = null; tempCostumeSprite = null; tempFamiliars = [];
       ["Damage","Tears","Speed","Range","ShotSpeed","Luck"].forEach((k) => { $(`stat${k}`).value = "0"; $(`mult${k}`).value = "0"; });
-      $("tearType").value = "none"; $("tearSpectral").checked = false; $("tearPiercing").checked = false;
+      $("tearType").value = "none"; $("tearLook").value = ""; $("tearSpectral").checked = false; $("tearPiercing").checked = false; $("tearExplosive").checked = false; $("itemAlly").value = ""; $("itemThrow").checked = false;
     }
     updateChargesVisibility(); updateAssetUIs(); renderFamiliars(); openModal("itemModal");
   }
@@ -2689,7 +2835,8 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
         speed: parseNum($("multSpeed").value), range: parseNum($("multRange").value),
         shotSpeed: parseNum($("multShotSpeed").value), luck: parseNum($("multLuck").value)
       },
-      tears: { type: $("tearType").value, spectral: $("tearSpectral").checked, piercing: $("tearPiercing").checked },
+      customFam: $("itemCustomFam").value, ally: $("itemAlly").value.trim(), throwable: $("itemThrow").checked,
+      tears: { explosive: $("tearExplosive").checked, look: $("tearLook").value, type: $("tearType").value, spectral: $("tearSpectral").checked, piercing: $("tearPiercing").checked },
       familiars: tempFamiliars.map((f) => ({ ...f })), customLua: $("customLua").value,
       health: Object.fromEntries(HEARTS.map(([k]) => [k, Math.max(0, parseInt($("hp_" + k).value, 10) || 0)]))
     };
@@ -2940,6 +3087,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
     const list = [];
     state.entities.forEach((en, i) => (en.attacks || []).forEach((a, k) => { if (a.customSound) list.push({ a, name: `${getModDir()}_snd_${i + 1}_${k + 1}` }); }));
     state.entities.forEach((en, i) => { if (en.deathSound) list.push({ a: { customSound: en.deathSound }, en, name: `${getModDir()}_death_${i + 1}` }); });
+    (state.consumables || []).forEach((c, i) => { if (c.customSound) list.push({ a: c, name: `${getModDir()}_cons_${i + 1}` }); });
     return list;
   }
 
@@ -3084,11 +3232,11 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
     });
   }
 
-  function autoAnm2(sp) {
+  function autoAnm2(sp, names) {
     const b = dataUrlToBytes(sp.dataUrl), v = new DataView(b.buffer);
     const png = b[1] === 0x50, w = png ? v.getUint32(16) : 32, h = png ? v.getUint32(20) : 32;
     const anim = (n, loop) => `<Animation Name="${n}" FrameNum="4" Loop="${loop}"><RootAnimation><Frame XPosition="0" YPosition="0" Delay="4" Visible="true" XScale="100" YScale="100" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/></RootAnimation><LayerAnimations><LayerAnimation LayerId="0" Visible="true"><Frame XPosition="0" YPosition="0" XPivot="${Math.floor(w / 2)}" YPivot="${h}" XCrop="0" YCrop="0" Width="${w}" Height="${h}" XScale="100" YScale="100" Delay="4" Visible="true" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/></LayerAnimation></LayerAnimations><NullAnimations/><Triggers/></Animation>`;
-    return `<AnimatedActor><Info CreatedBy="TBOI Mod Creator" CreatedOn="" Version="1" Fps="30"/><Content><Spritesheets><Spritesheet Path="${escapeXml(sp.fileName)}" Id="0"/></Spritesheets><Layers><Layer Name="body" Id="0" SpritesheetId="0"/></Layers><Nulls/><Events/></Content><Animations DefaultAnimation="Idle">${anim("Idle", true)}${anim("Death", false)}</Animations></AnimatedActor>`;
+    return `<AnimatedActor><Info CreatedBy="TBOI Mod Creator" CreatedOn="" Version="1" Fps="30"/><Content><Spritesheets><Spritesheet Path="${escapeXml(sp.fileName)}" Id="0"/></Spritesheets><Layers><Layer Name="body" Id="0" SpritesheetId="0"/></Layers><Nulls/><Events/></Content><Animations DefaultAnimation="Idle">${names ? names.map((n) => anim(n, n === "Idle")).join("") : anim("Idle", true) + anim("Death", false)}</Animations></AnimatedActor>`;
   }
   async function buildModFiles() {
     let i0 = 0;
@@ -3147,11 +3295,6 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
           files.push({ path: `${dir}/resources/gfx/monsters/${normalizeAnm2Name(en.anm2.fileName, `${slugify(en.name)}.anm2`)}`, content: fixed });
         }
         if (!en.anm2?.content && en.sprite?.dataUrl) files.push({ path: `${dir}/resources/gfx/monsters/${slugify(en.name)}.anm2`, content: autoAnm2(en.sprite) });
-        if (i0++ === 0 && customSounds().length) {
-          const snd = customSounds();
-          snd.forEach((c) => files.push({ path: `${dir}/resources/sfx/${c.name}.wav`, content: dataUrlToBytes(c.a.customSound.dataUrl) }));
-          files.push({ path: `${dir}/content/sounds.xml`, content: `<sounds root="sfx/">\n${snd.map((c) => `  <sound name="${c.name}"><sample weight="1" path="${c.name}.wav"/></sound>`).join("\n")}\n</sounds>\n` });
-        }
         if (en.bossPortrait?.dataUrl) files.push({ path: `${dir}/resources/gfx/ui/boss/${en.bossPortrait.fileName}`, content: dataUrlToBytes(en.bossPortrait.dataUrl) });
         if (en.bossTitle?.dataUrl) files.push({ path: `${dir}/resources/gfx/ui/boss/${en.bossTitle.fileName}`, content: dataUrlToBytes(en.bossTitle.dataUrl) });
       });
@@ -3166,6 +3309,35 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
       const g = cv.getContext("2d"); g.fillStyle = "#c0f"; g.fillRect(8, 8, 16, 16);
       files.push({ path: `${dir}/resources/gfx/items/trinkets/trinket_${i + 1}.png`, content: dataUrlToBytes(t.sprite || cv.toDataURL("image/png")) });
     });
+    const snd = customSounds();
+    if (snd.length) {
+      snd.forEach((c) => files.push({ path: `${dir}/resources/sfx/${c.name}.wav`, content: dataUrlToBytes(c.a.customSound.dataUrl) }));
+      files.push({ path: `${dir}/content/sounds.xml`, content: `<sounds root="sfx/">\n${snd.map((c) => `  <sound name="${c.name}"><sample weight="1" path="${c.name}.wav"/></sound>`).join("\n")}\n</sounds>\n` });
+    }
+    state.items.forEach((it, i) => { if (it.type === "active" && it.throwable) files.push({ path: `${dir}/resources/gfx/throw_${i + 1}.anm2`, content: autoAnm2({ fileName: `items/collectibles/${sanitizeItemGfxName(it, i)}`, dataUrl: blankPng() }) }); });
+    const cons = state.consumables || [];
+    if (cons.length) {
+      files.push({ path: `${dir}/content/pocketitems.xml`, content: `<pocketitems>\n${cons.map((c) => c.kind === "pill" ? `  <pilleffect name="${escapeXml(c.name)}"/>` : `  <${c.kind === "rune" ? "rune" : "card"} type="${c.kind === "rune" ? "rune" : "special"}" name="${escapeXml(c.name)}" description="${escapeXml(c.desc || "")}" hud="${escapeXml(c.name)}"/>`).join("\n")}\n</pocketitems>\n` });
+      const cards = cons.map((c, i) => ({ c, i })).filter((x) => x.c.kind !== "pill");
+      cards.forEach(({ c, i }) => {
+        const png = dataUrlToBytes(c.sprite || blankPng("#c0f")), file = `consumables/c${i + 1}.png`;
+        files.push({ path: `${dir}/resources/gfx/${file}`, content: png }, { path: `${dir}/content/gfx/${file}`, content: png },
+          { path: `${dir}/resources/gfx/consumable_${i + 1}.anm2`, content: autoAnm2({ fileName: file, dataUrl: blankPng() }, ["Appear", "Idle", "Collect"]) });
+      });
+      if (cards.length) files.push({ path: `${dir}/content/gfx/ui_cardfronts.anm2`, content: cardFronts(cards) });
+    }
+    const fams = state.familiars || [];
+    fams.forEach((f, i) => {
+      const sheet = `familiar_${i + 1}.png`;
+      if (f.png) files.push({ path: `${dir}/resources/gfx/monsters/${sheet}`, content: dataUrlToBytes(f.png) });
+      files.push({ path: `${dir}/resources/gfx/monsters/familiar_${i + 1}.anm2`, content: f.anm2 ? rewriteAnm2SpritesheetPaths(f.anm2, sheet) : autoAnm2({ fileName: sheet, dataUrl: f.png || blankPng() }) });
+      if (!f.png) files.push({ path: `${dir}/resources/gfx/monsters/${sheet}`, content: dataUrlToBytes(blankPng("#c0f")) });
+    });
+    if (fams.length) {
+      const path = `${dir}/content/entities2.xml`, xml = fams.map(familiarXml).join("\n") + "\n</entities>", old = files.find((f) => f.path === path);
+      if (old) old.content = old.content.replace("</entities>", () => xml);
+      else files.push({ path, content: `<entities anm2root="gfx/monsters/" version="5">\n${xml}\n` });
+    }
     return { dir, files };
   }
   async function exportModZip() {
@@ -3190,7 +3362,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
 
   $("btnLang").addEventListener("click", () => {
     state.lang = state.lang === "es" ? "en" : "es";
-    saveState(); applyLanguage(); renderItems(); renderRooms(); renderTrinkets();
+    saveState(); applyLanguage(); renderItems(); renderRooms(); renderTrinkets(); renderConsumables(); renderFamiliars();
     showToast((I18N[state.lang] || I18N.es).langChanged);
   });
 
@@ -3420,7 +3592,9 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
           state.rooms = Array.isArray(parsed.rooms) ? parsed.rooms : [];
           state.entities = Array.isArray(parsed.entities) ? parsed.entities : [];
           state.trinkets = Array.isArray(parsed.trinkets) ? parsed.trinkets : [];
-          saveState(); syncMetaInputs(); applyLanguage(); renderItems(); renderRooms(); renderEntities(); renderTrinkets();
+          state.consumables = Array.isArray(parsed.consumables) ? parsed.consumables : [];
+          state.familiars = Array.isArray(parsed.familiars) ? parsed.familiars : [];
+          saveState(); syncMetaInputs(); applyLanguage(); renderItems(); renderRooms(); renderEntities(); renderTrinkets(); renderConsumables(); renderFamiliars();
           showToast("Proyecto importado desde .ZIP (datos completos)");
           return;
         }
@@ -3484,7 +3658,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
         });
         if (importedEnts.length) state.entities = importedEnts;
       }
-      saveState(); syncMetaInputs(); applyLanguage(); renderItems(); renderRooms(); renderEntities(); renderTrinkets();
+      saveState(); syncMetaInputs(); applyLanguage(); renderItems(); renderRooms(); renderEntities(); renderTrinkets(); renderConsumables(); renderFamiliars();
       showToast("Mod .ZIP importado (metadata/XML)");
     } catch (err) {
       showToast("Error al importar ZIP: " + (err.message || err));
@@ -3499,6 +3673,70 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
 
   // ---- idioma, guia y trinkets ----
   const EN = {"Repentance • v5 • Nativo (.stb + Lua)": "Repentance • v5 • Native (.stb + Lua)", "⇧ Importar .ZIP": "⇧ Import .ZIP", "Exportar .ZIP": "Export .ZIP", "Proyecto": "Project", "Nombre del Mod *": "Mod name *", "Versión": "Version", "Autor": "Author", "Carpeta del Mod (ID)": "Mod folder (ID)", "Se genera automático si se deja vacío.": "Generated automatically if left empty.", "Descripción": "Description", "Bosses con pantalla VS (requiere StageAPI)": "Bosses with VS screen (requires StageAPI)", "Ítems": "Items", "Salas Custom (.stb nativo)": "Custom rooms (native .stb)", "Sin StageAPI:": "Without StageAPI:", "Las salas se compilan directamente en formato binario nativo": "Rooms are compiled straight into the native binary format", "(ej.": "(e.g.", ") compatible con The Binding of Isaac: Repentance.": ") compatible with The Binding of Isaac: Repentance.", "Enemigos / Bosses": "Enemies / Bosses", "Importante:": "Important:", "Para que un enemigo o boss custom aparezca en el juego, debes crear una": "For a custom enemy or boss to show up in game, you must create a", "habitación": "room", "(en": "(in", "o en el editor de salas del juego) que contenga su spawn (": "or in the game's room editor) that contains its spawn (", "Vista previa del .ZIP": ".ZIP preview", "¿Qué deseas agregar?": "What do you want to add?", "Nuevo Ítem (Collectible)": "New item (Collectible)", "Pasivo o Activo con IDs automáticos compatibles con el juego, stats, multiplicadores, lágrimas, familiares, EID, costume y Lua.": "Passive or active with game-compatible automatic IDs, stats, multipliers, tears, familiars, EID, costume and Lua.", "Nueva Sala Custom (.stb)": "New custom room (.stb)", "Grid 13×7 nativo sin StageAPI con puertas, obstáculos, ítems, enemigos y otros elementos.": "Native 13×7 grid without StageAPI with doors, obstacles, items, enemies and more.", "Nuevo Enemigo / Boss": "New enemy / boss", "HP, Stage HP, sprite sheet + .anm2, movimiento, animaciones (incl. caminata opcional), ataques, intro VS y recompensas.": "HP, Stage HP, sprite sheet + .anm2, movement, animations (incl. optional walk), attacks, VS intro and rewards.", "Nuevo Ítem": "New item", "Pools & Transf.": "Pools & Transf.", "Efectos": "Effects", "Nombre (Inglés / Por defecto) *": "Name (English / default) *", "Nombre en Español (opcional)": "Name in Spanish (optional)", "ID numérico del objeto (opcional / manual)": "Numeric item ID (optional / manual)", "En": "In", "de Repentance no se deben usar IDs de texto. Si se deja vacío, se omite el atributo": "of Repentance text IDs must not be used. If left empty, the attribute", "y el juego lo obtiene de forma segura con": "is omitted and the game gets it safely with", "sin conflictos con otros mods.": "without conflicts with other mods.", "Subtítulo (Inglés / Por defecto)": "Subtitle (English / default)", "Subtítulo en Español (opcional)": "Subtitle in Spanish (optional)", "Tipo": "Type", "Pasivo": "Passive", "Activo": "Active", "Calidad (0 - 4)": "Quality (0 - 4)", "Cargas (0 = un uso)": "Charges (0 = single use)", "Descripción EID en Inglés (opcional)": "EID description in English (optional)", "Descripción EID en Español (opcional)": "EID description in Spanish (optional)", "Transformaciones (tags)": "Transformations (tags)", "Sprite del ítem (32×32 auto-escala)": "Item sprite (32×32 auto-scaled)", "Sin archivo": "No file", "Subir": "Upload", "Si la imagen es más grande que 32×32, se redimensionará automáticamente a 32×32 PNG.": "Images larger than 32×32 are resized automatically to a 32×32 PNG.", "Costume (opcional)": "Costume (optional)", "Archivo .anm2": ".anm2 file", "Sprite del costume (.png)": "Costume sprite (.png)", "Estadísticas (+/- suma o resta)": "Stats (+/- adds or subtracts)", "Daño": "Damage", "Lágrimas": "Tears", "Velocidad": "Speed", "Rango": "Range", "Vel. Lágrima": "Shot speed", "Suerte": "Luck", "Multiplicadores de Stats (+/- %)": "Stat multipliers (+/- %)", "Multiplicador directo (ej:": "Direct multiplier (e.g.", "= ×0.9). Si es": "= ×0.9). If it is", "no altera el stat.": "the stat is unchanged.", "Modificar Lágrimas": "Modify tears", "Tipo de lágrima": "Tear type", "Normal (sin cambio)": "Normal (unchanged)", "Teledirigidas (Homing)": "Homing", "Divisibles (The Parasite)": "Split (The Parasite)", "Technology (Láser)": "Technology (laser)", "Lachryphagy (Absorber / TEAR_ABSORB)": "Lachryphagy (Absorb / TEAR_ABSORB)", "Haemolacria (Explotar / TEAR_BURSTSPLIT)": "Haemolacria (Burst / TEAR_BURSTSPLIT)", "Espectrales (Spectral)": "Spectral", "Penetrantes (Piercing)": "Piercing", "Familiares Vanilla": "Vanilla familiars", "+ Familiar": "+ Familiar", "Vida que otorga": "Health granted", "Pasivos: al recogerlo. Activos: en cada uso.": "Passives: on pickup. Actives: on every use.", "Contenedores rojos": "Red containers", "Curación roja": "Red healing", "Corazones de alma": "Soul hearts", "Corazones negros": "Black hearts", "Eternos (mitades)": "Eternal (halves)", "De hueso": "Bone", "Podridos": "Rotten", "Dorados": "Golden", "Lua personalizado": "Custom Lua", "Código Lua (efecto único)": "Lua code (unique effect)", "En ítems": "For", "activos": "active", "se ejecuta dentro de": "items it runs inside", ". En ítems": ". For", "pasivos": "passive", "si el jugador tiene el ítem.": "while the player has the item.", "Cancelar": "Cancel", "Guardar Ítem": "Save item", "Formato Nativo .stb:": "Native .stb format:", "Esta sala se compilará directamente a un archivo binario": "This room will be compiled directly into a binary file", "compatible con The Binding of Isaac: Repentance sin requerir StageAPI.": "compatible with The Binding of Isaac: Repentance without StageAPI.", "Configuración de la Sala": "Room settings", "Nombre de la sala": "Room name", "Variant ID numérico (opcional)": "Numeric variant ID (optional)", "Tipo de sala": "Room type", "Sala Común (Normal)": "Normal room", "Sala del Tesoro (Treasure)": "Treasure room", "Sala Secreta (Secret)": "Secret room", "Súper Secreta (Super Secret)": "Super Secret", "Tienda (Shop)": "Shop", "Sala Maldita (Curse)": "Curse room", "Pacto del Diablo (Devil)": "Devil deal", "Pacto del Ángel (Angel)": "Angel deal", "Biblioteca (Library)": "Library", "Cuarto de Dormir (Bedroom)": "Bedroom", "Sala de Dados (Dice)": "Dice room", "Sala de Jefe (Boss)": "Boss room", "Peso de aparición (Weight)": "Spawn weight", "Pisos / Capítulos donde aparece": "Floors / chapters where it appears", "Las salas especiales (incluyendo": "Special rooms (including", ", Treasure, Shop, Secret, etc.) se guardan siempre en": ", Treasure, Shop, Secret, etc.) are always saved in", ". Solo las salas normales se compilan al": ". Only normal rooms are compiled into the", "del piso seleccionado.": "of the selected floor.", "▼ Ir al Editor Visual (13×7)": "▼ Go to the visual editor (13×7)", "Editor Visual (13×7 Normal)": "Visual editor (13×7 Normal)", "🔒 Bloquear": "🔒 Lock", "✖ Borrar": "✖ Erase", "Toca las puertas para alternar entre": "Tap the doors to switch between", "Activa": "Active", "Nulo": "Null", ". Al tapar una puerta con un obstáculo, esta se vuelve": ". Covering a door with an obstacle makes it", "automáticamente.": "automatically.", "PUERTA ARRIBA": "TOP DOOR", "IZQ": "LEFT", "DER": "RIGHT", "PUERTA ABAJO": "BOTTOM DOOR", "Obstáculo": "Obstacle", "Enemigo": "Enemy", "Otros": "Other", "Buscar ítem vanilla (Repentance)": "Search vanilla item (Repentance)", "ID numérico manual": "Manual numeric ID", "Tipo de pedestal / precio": "Pedestal type / price", "Pedestal normal (Gratis)": "Normal pedestal (free)", "Coste en monedas (Tienda / según calidad)": "Coin cost (shop / by quality)", "Coste en vida (Pacto del Diablo / según calidad)": "Health cost (devil deal / by quality)", "Si no eliges ítem específico, se deja en 0 para usar la pool de la sala.": "If you pick no specific item, 0 is kept to use the room pool.", "Buscar enemigo común": "Search common enemy", "ID manual (type.variant.subtype)": "Manual ID (type.variant.subtype)", "Guardar Sala": "Save room", "Recuerda:": "Remember:", "Agrega este enemigo o boss a una": "Add this enemy or boss to a", "usando su": "using its", ") para que aparezca durante la partida.": ") so it appears during a run.", "Movimiento": "Movement", "Ataques": "Attacks", "Recompensa": "Reward", "Nombre de la entidad *": "Entity name *", "ID numérico (Type) *": "Numeric ID (Type) *", "Aviso: valores < 600 o > 999 pueden chocar con entidades base o perder colisiones (salvo variantes vanilla).": "Warning: values < 600 or > 999 may clash with base entities or lose collisions (except vanilla variants).", "Variant (opcional)": "Variant (optional)", "Vida total (HP) *": "Total health (HP) *", "Stage HP (opcional)": "Stage HP (optional)", "Es un Boss": "Is a boss", "(habilita intro VS, pisos, peso y recompensa)": "(enables VS intro, floors, weight and reward)", "Configuración de Boss & Intro VS": "Boss & VS intro settings", "No reemplaza a bosses finales establecidos (": "Does not replace established final bosses (", "ni": "or", "Imagen de portada VS (portrait .png)": "VS portrait image (portrait .png)", "Imagen de título VS (nameplate .png)": "VS title image (nameplate .png)", "Peso en la pool de bosses": "Weight in the boss pool", "Pisos / Capítulos donde puede aparecer": "Floors / chapters where it can appear", "Sprite Sheet & Archivo .anm2": "Sprite sheet & .anm2 file", "Archivo de animación (.anm2)": "Animation file (.anm2)", "Al importar el": "When importing the", ", se leerán sus nombres de animaciones automáticamente para los selectores.": ", its animation names are read automatically for the selectors.", "Movimiento y Animaciones": "Movement and animations", "Tipo de movimiento": "Movement type", "Estático (no se mueve)": "Static (does not move)", "Persigue al jugador": "Chases the player", "Se mueve libremente (normal, con pausas)": "Roams freely (normal, with pauses)", "Se mueve libremente (constante)": "Roams freely (constant)", "Rebota en diagonal": "Bounces diagonally", "Vuela (ignora rocas/agujeros)": "Flies (ignores rocks/pits)", "El sprite base mira a la izquierda": "The base sprite faces left", "Animación inmóvil / Idle": "Idle animation", "Animación de caminata (opcional)": "Walk animation (optional)", "Animación de muerte (opcional)": "Death animation (optional)", "Patrón de Ataques": "Attack pattern", "+ Nuevo Ataque / New Attack": "+ New attack", "Orden de ejecución": "Execution order", "En orden (jerarquía de arriba a abajo)": "In order (top to bottom)", "Aleatorio": "Random", "Intervalo entre ataques": "Interval between attacks", "Tiempo fijo (segundos)": "Fixed time (seconds)", "Rango X a Y segundos": "Range from X to Y seconds", "Segundos (fijo)": "Seconds (fixed)", "Máximo (segundos)": "Maximum (seconds)", "Saltar jerarquía visual y escribir Lua directamente": "Skip the visual hierarchy and write Lua directly", "Toca un ataque para editarlo. Usa ▲ / ▼ para reorganizar el orden.": "Tap an attack to edit it. Use ▲ / ▼ to reorder.", "Código Lua de comportamiento / IA": "Behavior / AI Lua code", "Efecto al morir (opcional)": "Effect on death (optional)", "Efecto": "Effect", "Ninguno": "None", "Explotar": "Explode", "Generar entidades": "Spawn entities", "Anillo de proyectiles": "Projectile ring", "ID a generar (ej. 13.0.0)": "ID to spawn (e.g. 13.0.0)", "Cantidad": "Amount", "Tamaño (sprite y hitbox)": "Size (sprite and hitbox)", "Diminuto (50 %)": "Tiny (50 %)", "Pequeño (75 %)": "Small (75 %)", "Grande (125 %)": "Large (125 %)", "Muy grande (150 %)": "Very large (150 %)", "Gigante (200 %)": "Giant (200 %)", "Sonido de muerte (del juego)": "Death sound (base game)", "Sonido de muerte propio (.ogg, .wav, .mp3)": "Custom death sound (.ogg, .wav, .mp3)", "Quitar audio": "Remove audio", "Recompensa al morir (Boss)": "Death reward (boss)", "Tipo de recompensa": "Reward type", "Pool de Bosses (por defecto)": "Boss pool (default)", "Otra Pool distinta": "A different pool", "Selección de objetos específicos": "Specific items", "Pool de ítems": "Item pool", "IDs o nombres de ítems (separados por coma)": "Item IDs or names (comma separated)", "Al morir el boss, elegirá uno aleatorio de esta lista.": "When the boss dies, one from this list is chosen at random.", "el juego genera el pedestal automáticamente al limpiar la sala. Con": "the game creates the pedestal automatically when the room is cleared. With", "Otra Pool": "Other pool", "Específicos": "Specific", "se sumará al pedestal normal de la sala (o puedes usar": "it is added to the room's normal pedestal (or you can use", "Guardar Entidad": "Save entity", "Configurar Ataque": "Configure attack", "Nombre del ataque": "Attack name", "Tipo de ataque": "Attack type", "Disparo": "Shot", "Embestida": "Dash", "Invocar": "Summon", "Animación del ataque (opcional, desde .anm2)": "Attack animation (optional, from .anm2)", "Sonido del juego base al atacar (opcional)": "Base game sound on attack (optional)", "Usa nombres exactos de": "Use exact names from", "de Repentance (ej.": "of Repentance (e.g.", "Audio propio (.ogg, .wav, .mp3; reemplaza al del juego)": "Custom audio (.ogg, .wav, .mp3; replaces the game one)", "Opciones de Disparo": "Shot options", "Tipo de proyectil / rayo": "Projectile / beam type", "Ráfaga al jugador (lágrimas)": "Burst at the player (tears)", "Anillo de lágrimas": "Tear ring", "Cruz de lágrimas (+)": "Tear cross (+)", "Cruz en X": "X cross", "Holy Beam (Rayo sagrado)": "Holy Beam", "Intervalo (seg)": "Interval (sec)", "Vel. proyectil": "Projectile speed", "Aspecto": "Look", "Sangre": "Blood", "Lágrima": "Tear", "Hueso": "Bone", "Fuego": "Fire", "Vómito": "Vomit", "Maíz": "Corn", "Moneda": "Coin", "Roca": "Rock", "Teledirigido": "Homing", "Explosivo": "Explosive", "Se fragmenta": "Splits", "Deja ácido": "Leaves acid", "Ondulante": "Wiggly", "En arco (parábola)": "Arc (parabola)", "Aviso previo (seg)": "Warning time (sec)", "Duración láser (seg)": "Laser duration (sec)", "Separación (grados) / radio": "Separation (degrees) / radius", "Giro láser (grados/seg)": "Laser spin (degrees/sec)", "Opciones de Embestida": "Dash options", "Dirección": "Direction", "Directamente hacia el jugador": "Straight at the player", "En cruz (arriba, abajo, izq o der)": "Cardinal (up, down, left or right)", "Velocidad de embestida": "Dash speed", "Opciones de Invocación": "Summon options", "Usar entidad custom del mod (opcional)": "Use a custom entity from the mod (optional)", "ID de entidad (type.variant.subtype)": "Entity ID (type.variant.subtype)", "Las entidades invocadas aparecen cerca del propio enemigo/boss.": "Summoned entities appear near the enemy/boss itself.", "Guardar Ataque": "Save attack", "Dejar vacío para que Repentance asigne el ID automático (Recomendado)": "Leave empty so Repentance assigns the ID automatically (recommended)", "-- Variables disponibles: player, rng, itemID, flags (para activos)": "-- Available variables: player, rng, itemID, flags (for actives)", "Auto >= 10000 (no vanilla, recomendado)": "Auto >= 10000 (non-vanilla, recommended)", "Ej. Brimstone, 118, Sad Onion...": "E.g. Brimstone, 118, Sad Onion...", "Vacío = pool de la sala": "Empty = room pool", "Ej. Fly, Gaper, Hopper...": "E.g. Fly, Gaper, Hopper...", "Ej. 10.0.0": "E.g. 10.0.0", "Ej. 670 (seguro 600-799 o 965-999)": "E.g. 670 (safe 600-799 or 965-999)", "Ej. 118, 182, Sad Onion": "E.g. 118, 182, Sad Onion", "Ej. Ráfaga de sangre": "E.g. Blood burst", "Ej. 13.0.0 (Fly)": "E.g. 13.0.0 (Fly)", "¿Eliminar este ítem?": "Delete this item?", "Ítem eliminado": "Item deleted", "¿Eliminar esta sala?": "Delete this room?", "Sala eliminada": "Room deleted", "Solo se pueden bloquear obstáculos o enemigos": "Only obstacles or enemies can be locked", "Sala guardada (.stb)": "Room saved (.stb)", "Escribe un nombre para el ítem": "Type a name for the item", "¿Eliminar esta entidad?": "Delete this entity?", "Entidad eliminada": "Entity deleted", "Escribe un nombre y un ID numérico válido": "Type a name and a valid numeric ID", "Entidad guardada": "Entity saved", "No se pudo usar el audio (máx. 8 s; prueba con .wav)": "Could not use the audio (max 8 s; try .wav)", "Imagen auto-escalada a 32×32": "Image scaled to 32×32", "Proyecto importado desde .ZIP (datos completos)": "Project imported from .ZIP (full data)", "Mod .ZIP importado (metadata/XML)": "Mod .ZIP imported (metadata/XML)", "Sin audio propio": "No custom audio", "Trinkets": "Trinkets", "Sin trinkets": "No trinkets", "Música de batalla en loop (.ogg, solo StageAPI)": "Looping battle music (.ogg, StageAPI only)", "Editar": "Edit", "Eliminar": "Delete", "Sin música": "No music", "Entidad aliada (type.variant.subtype)": "Friendly entity (type.variant.subtype)", "Nombre (Inglés) *": "Name (English) *", "Nombre en Español": "Name in Spanish", "Subtítulo (Inglés)": "Subtitle (English)", "Subtítulo en Español": "Subtitle in Spanish", "Descripción EID (Inglés)": "EID description (English)", "Descripción EID en Español": "EID description in Spanish", "ID numérico (opcional)": "Numeric ID (optional)", "Daño +/-": "Damage +/-", "Lágrimas +/-": "Tears +/-", "Velocidad +/-": "Speed +/-", "Rango +/-": "Range +/-", "Vel. lágrima +/-": "Shot speed +/-", "Suerte +/-": "Luck +/-", "Daño %": "Damage %", "Lágrimas %": "Tears %", "Velocidad %": "Speed %", "Monedas extra al limpiar (%)": "Extra coins on clear (%)", "Corazones extra (%)": "Extra hearts (%)", "Llaves extra (%)": "Extra keys (%)", "Bombas extra (%)": "Extra bombs (%)", "Sprite del trinket (.png)": "Trinket sprite (.png)", "Código Lua propio": "Custom Lua code", "Guardar Trinket": "Save trinket", "Nuevo Trinket": "New trinket", "Sprite, textos EID, stats, drops, aliado y Lua.": "Sprite, EID texts, stats, drops, ally and Lua.", "Cargar otra música": "Load other music"};
+  Object.assign(EN, {"Audio propio (.ogg, .wav, .mp3). Se añade como sonido nuevo del mod y suena en lugar del elegido arriba para este ataque.": "Custom audio (.ogg, .wav, .mp3). Added as a new mod sound and played instead of the one chosen above for this attack.", "Continuum (cruzan la pantalla)": "Continuum (wrap around)", "Knockout Drops (empuje)": "Knockout Drops (knockback)", "Magnéticas (Strange Attractor)": "Magnetic (Strange Attractor)", "Doble disparo (20/20)": "Double shot (20/20)", "Triple disparo (Inner Eye)": "Triple shot (Inner Eye)", "Cuádruple disparo (Mutant Spider)": "Quad shot (Mutant Spider)", "Aspecto de las lágrimas": "Tear appearance", "Sin cambio": "Unchanged", "Sangre": "Blood", "Diente": "Tooth", "Metálica": "Metallic", "Hueso": "Bone", "Roca": "Rock", "Moneda": "Coin", "Clavo": "Nail", "Huevo": "Egg", "Navaja": "Razor", "Moco": "Booger", "Materia oscura": "Dark Matter", "Misteriosa": "Mysterious", "Fuego": "Fire"});
+  let coIndex = -1, coSprite = null, coSound = null;
+  const CO = ["descEs", "kind", "name", "nameEs", "desc", "eid", "eidEs", "damage", "tears", "speed", "range", "shotspeed", "luck", "status", "pickup", "pickupCount", "entity", "voice", "lua"];
+  function renderConsumables() {
+    state.consumables ||= [];
+    $("coCountBadge").textContent = String(state.consumables.length);
+    $("coList").innerHTML = state.consumables.length ? '<div class="item-list">' + state.consumables.map((c, i) => `<div class="item-row"><div class="item-sprite-preview">${c.sprite && c.kind !== "pill" ? `<img src="${c.sprite}">` : c.kind === "pill" ? "💊" : "🃏"}</div><div class="item-info"><div class="item-name">${escapeXml(c.name)}</div></div><div class="item-actions"><button type="button" class="icon-btn" data-e="${i}">✎</button><button type="button" class="icon-btn danger" data-d="${i}">🗑</button></div></div>`).join("") + "</div>" : '<div class="empty-state">Sin consumibles</div>';
+    renderPreview();
+  }
+  function openConsumable(i) {
+    coIndex = i; const c = state.consumables?.[i] || {}; coSprite = c.sprite || null; coSound = c.customSound || null; $("co_file").value = ""; $("co_sound").value = "";
+    CO.forEach((k) => { $("co_" + k).value = c[k] ?? (k === "kind" ? "card" : ""); }); $("co_friendly").checked = !!c.friendly;
+    closeModal("addMenuModal"); openModal("coModal");
+  }
+  $("optAddConsumable").addEventListener("click", () => openConsumable(-1));
+  $("co_file").addEventListener("change", (e) => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const cv = document.createElement("canvas"); cv.width = cv.height = 32; const k = Math.min(1, 32 / Math.max(im.width, im.height)); cv.getContext("2d").drawImage(im, (32 - im.width * k) / 2, (32 - im.height * k) / 2, im.width * k, im.height * k); coSprite = cv.toDataURL("image/png"); }; im.src = r.result; }; if (e.target.files[0]) r.readAsDataURL(e.target.files[0]); });
+  $("co_sound").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; try { coSound = { name: f.name, dataUrl: await toWav(f) }; } catch (err) { showToast("No se pudo usar el audio (máx. 8 s; prueba con .wav)"); } });
+  $("co_save").addEventListener("click", () => {
+    const c = Object.fromEntries(CO.map((k) => [k, $("co_" + k).value.trim()])); Object.assign(c, { friendly: $("co_friendly").checked, sprite: coSprite, customSound: coSound });
+    if (!c.name) return showToast("Escribe un nombre para el ítem");
+    state.consumables ||= []; if (coIndex < 0) state.consumables.push(c); else state.consumables[coIndex] = c;
+    saveState(); renderConsumables(); closeModal("coModal");
+  });
+  $("coList").addEventListener("click", (e) => {
+    const { e: ed, d } = e.target.closest("button")?.dataset || {};
+    if (ed !== undefined) openConsumable(+ed);
+    if (d !== undefined && confirm(state.lang === "en" ? "Delete this consumable?" : "¿Eliminar este consumible?")) { state.consumables.splice(+d, 1); saveState(); renderConsumables(); }
+  });
+  Object.assign(EN, {"Entidad aliada (type.variant.subtype)": "Friendly entity (type.variant.subtype)", "Explosivas (como Ipecac)": "Explosive (like Ipecac)", "Objeto lanzable (solo activos): el efecto ocurre al impactar": "Throwable (actives only): effect happens on impact", "Tipo": "Type", "Carta": "Card", "Runa": "Rune", "Píldora": "Pill", "Nombre (Inglés) *": "Name (English) *", "Nombre en Español": "Name in Spanish", "Subtítulo (Inglés)": "Subtitle (English)", "Descripción EID (Inglés)": "EID description (English)", "Descripción EID en Español": "EID description in Spanish", "Sprite (cartas y runas; las píldoras usan los colores del juego)": "Sprite (cards and runes; pills use the game colors)", "Daño +/-": "Damage +/-", "Lágrimas +/-": "Tears +/-", "Velocidad +/-": "Speed +/-", "Rango +/-": "Range +/-", "Vel. lágrima +/-": "Shot speed +/-", "Suerte +/-": "Luck +/-", "Estado a enemigos": "Status on enemies", "Ninguno": "None", "Veneno": "Poison", "Quemadura": "Burn", "Congelar": "Freeze", "Miedo": "Fear", "Confusión": "Confusion", "Encanto": "Charm", "Generar pickups": "Spawn pickups", "Monedas": "Coins", "Corazones": "Hearts", "Llaves": "Keys", "Bombas": "Bombs", "Cantidad": "Amount", "Generar entidad (ID)": "Spawn entity (ID)", "Aliada": "Friendly", "Voz del narrador": "Narrator voice", "El Loco": "The Fool", "El Mago": "The Magician", "La Sacerdotisa": "The High Priestess", "La Emperatriz": "The Empress", "El Emperador": "The Emperor", "El Hierofante": "The Hierophant", "Los Amantes": "The Lovers", "El Carro": "The Chariot", "La Justicia": "Justice", "El Ermitaño": "The Hermit", "La Rueda de la Fortuna": "Wheel of Fortune", "La Fuerza": "Strength", "El Colgado": "The Hanged Man", "La Muerte": "Death", "La Templanza": "Temperance", "El Diablo": "The Devil", "La Torre": "The Tower", "La Estrella": "The Stars", "La Luna": "The Moon", "El Sol": "The Sun", "El Juicio": "Judgement", "El Mundo": "The World", "Audio propio (tiene prioridad)": "Custom audio (takes priority)", "Código Lua propio": "Custom Lua code", "Editor de consumibles": "Consumable editor", "Guardar consumible": "Save consumable", "Consumibles": "Consumables", "Nuevo consumible": "New consumable", "Carta, runa o píldora.": "Card, rune or pill.", "Sin consumibles": "No consumables"});
+  let fmIndex = -1, fmPng = null, fmAnm = null;
+  const FM = ["name", "fid", "move", "look", "damage", "rate", "range", "speed", "idle", "walk", "shoot"], FMC = ["fly", "shoots", "homing", "piercing", "spectral"];
+  function renderFamiliars() {
+    state.familiars ||= [];
+    $("fmCountBadge").textContent = String(state.familiars.length);
+    $("fmList").innerHTML = state.familiars.length ? '<div class="item-list">' + state.familiars.map((f, i) => `<div class="item-row"><div class="item-sprite-preview">${f.png ? `<img src="${f.png}">` : "👶"}</div><div class="item-info"><div class="item-name">${escapeXml(f.name)}</div><div class="item-meta"><span class="tag">3.${famVariant(f, i)}</span></div></div><div class="item-actions"><button type="button" class="icon-btn" data-e="${i}">✎</button><button type="button" class="icon-btn danger" data-d="${i}">🗑</button></div></div>`).join("") + "</div>" : '<div class="empty-state">Sin familiares</div>';
+    renderPreview();
+  }
+  function fmAnimations(f) {
+    const names = [...(fmAnm || "").matchAll(/<Animation Name="([^"]+)"/g)].map((m) => m[1]);
+    ["idle", "walk", "shoot"].forEach((k) => { $("fm_" + k).innerHTML = (k === "idle" ? "" : '<option value="">—</option>') + (names.length ? names : ["Idle"]).map((n) => `<option>${escapeXml(n)}</option>`).join(""); if (f[k]) $("fm_" + k).value = f[k]; });
+    $("fm_files").textContent = [fmPng && "PNG ✓", fmAnm && "ANM2 ✓"].filter(Boolean).join(" · ");
+  }
+  function openFamiliar(i) {
+    fmIndex = i; const f = state.familiars?.[i] || { move: "follow", damage: 3.5, rate: 1.5, range: 6.5, speed: 1, shoots: true };
+    fmPng = f.png || null; fmAnm = f.anm2 || null; $("fm_png").value = ""; $("fm_anm").value = "";
+    FM.forEach((k) => { $("fm_" + k).value = f[k] ?? ""; }); FMC.forEach((k) => { $("fm_" + k).checked = !!f[k]; });
+    fmAnimations(f); closeModal("addMenuModal"); openModal("famModal");
+  }
+  $("optAddFamiliar").addEventListener("click", () => openFamiliar(-1));
+  $("fm_png").addEventListener("change", (e) => { const r = new FileReader(); r.onload = () => { fmPng = r.result; fmAnimations({}); }; if (e.target.files[0]) r.readAsDataURL(e.target.files[0]); });
+  $("fm_anm").addEventListener("change", async (e) => { if (e.target.files[0]) { fmAnm = await e.target.files[0].text(); fmAnimations({}); } });
+  $("fm_save").addEventListener("click", () => {
+    const f = Object.fromEntries(FM.map((k) => [k, $("fm_" + k).value.trim()])); FMC.forEach((k) => { f[k] = $("fm_" + k).checked; });
+    if (!f.name) return showToast("Escribe un nombre para el ítem");
+    state.familiars ||= []; Object.assign(f, { png: fmPng, anm2: fmAnm, uid: state.familiars[fmIndex]?.uid || "f" + Date.now() });
+    if (fmIndex < 0) state.familiars.push(f); else state.familiars[fmIndex] = f;
+    saveState(); renderFamiliars(); closeModal("famModal");
+  });
+  $("fmList").addEventListener("click", (e) => {
+    const { e: ed, d } = e.target.closest("button")?.dataset || {};
+    if (ed !== undefined) openFamiliar(+ed);
+    if (d !== undefined && confirm(state.lang === "en" ? "Delete this familiar?" : "¿Eliminar este familiar?")) { state.familiars.splice(+d, 1); saveState(); renderFamiliars(); }
+  });
+  Object.assign(EN, {"Subtítulo en Español": "Subtitle in Spanish", "Nombre del familiar": "Familiar name", "ID / Variante (opcional)": "ID / Variant (optional)", "Sprite sheet y .anm2": "Sprite sheet & .anm2", "Movimiento": "Movement", "Tipo de movimiento": "Movement type", "Seguir al jugador": "Follow the player", "Caminar libremente": "Roam freely", "Perseguir enemigos": "Chase enemies", "Orbital": "Orbital", "Puede flotar": "Can float", "Ataque": "Attack", "Dispara lágrimas": "Shoots tears", "Aspecto": "Appearance", "Lágrima normal": "Normal tear", "Sangre": "Blood", "Hueso": "Bone", "Diente": "Tooth", "Roca": "Rock", "Moneda": "Coin", "Metálica": "Metallic", "Daño": "Damage", "Cadencia (disparos/seg)": "Fire rate (shots/sec)", "Rango (casillas)": "Range (tiles)", "Velocidad de disparo": "Shot speed", "Teledirigidas": "Homing", "Penetrantes": "Piercing", "Espectrales": "Spectral", "Animaciones": "Animations", "Caminata (opcional)": "Walk (optional)", "Ataque / disparo (opcional)": "Attack / shoot (optional)", "Editor de familiar": "Familiar editor", "Guardar familiar": "Save familiar", "Familiares": "Familiars", "Nuevo familiar": "New familiar", "Sprite, movimiento, disparo y animaciones.": "Sprite, movement, shooting and animations.", "Familiar custom que otorga": "Custom familiar granted", "Sin familiares": "No familiars"});
   const originals = new WeakMap();
   function translateTree(root) {
     const en = state.lang === "en", w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -3547,7 +3785,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
   document.querySelectorAll(".ovl .x").forEach((b) => b.addEventListener("click", () => b.closest(".ovl").classList.remove("open")));
   const watch = new MutationObserver(() => { watch.disconnect(); translateTree(document.body); guideLang(); watchOn(); });
   function watchOn() { watch.observe(document.body, { childList: true, subtree: true, characterData: true }); }
-  loadState(); state.lang = "en"; syncMetaInputs(); applyLanguage(); renderTrinkets(); translateTree(document.body); watchOn(); guideLang(); openModal("guide");
+  loadState(); state.lang = "en"; syncMetaInputs(); applyLanguage(); renderTrinkets(); renderConsumables(); renderFamiliars(); translateTree(document.body); watchOn(); guideLang(); openModal("guide");
    renderItems(); renderRooms(); renderEntities();
 })();
 </script>
