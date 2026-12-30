@@ -356,7 +356,7 @@
 </head>
 <body>
 
-<style>.ovl{display:none;position:fixed;inset:0;background:#000b;z-index:999;overflow:auto;padding:12px}.ovl.open{display:block}.box{max-width:520px;margin:auto;background:#1d1a20;color:#eee;border-radius:14px;padding:16px}.box label{display:block;margin:8px 0}.box input,.box textarea{display:block;width:100%;box-sizing:border-box;background:#111;color:#eee;border:1px solid #555;border-radius:6px;padding:8px}.box button,#btnHelp{padding:8px 14px;border-radius:8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.art{font-size:28px;text-align:center;white-space:pre;background:#111;border-radius:8px;padding:8px}#appTitle{text-align:center;font-size:clamp(28px,8vw,48px);margin:10px}</style><h1 id="appTitle">The Making of Isaac</h1>
+<style>.ovl{display:none;position:fixed;inset:0;background:#000b;z-index:999;overflow:auto;padding:12px}.ovl.open{display:block}.box{max-width:520px;margin:auto;background:#1d1a20;color:#eee;border-radius:14px;padding:16px}.box label{display:block;margin:8px 0}.box input,.box textarea{display:block;width:100%;box-sizing:border-box;background:#111;color:#eee;border:1px solid #555;border-radius:6px;padding:8px}.box button,#btnHelp{padding:8px 14px;border-radius:8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.art{font-size:28px;text-align:center;white-space:pre;background:#111;border-radius:8px;padding:8px}.anim-prev{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.anim-prev figure{margin:0;text-align:center;font-size:12px}.anim-prev canvas{width:96px;height:96px;background:#111;border:1px solid #555;border-radius:8px;image-rendering:pixelated}#appTitle{text-align:center;font-size:clamp(28px,8vw,48px);margin:10px}</style><h1 id="appTitle">The Making of Isaac</h1>
 <header>
   <div class="brand">
     <div class="brand-icon">I</div>
@@ -476,6 +476,7 @@
     </div>
     <pre class="code-preview" id="structurePreview"></pre>
   </section>
+<button type="button" class="btn" id="btnReset" style="width:100%;margin:16px 0;color:var(--danger);border-color:var(--danger)">Borrar todo y empezar un proyecto nuevo</button>
 </main>
 
 <!-- Botón "+" -->
@@ -644,7 +645,8 @@
         </div>
       </div>
 
-      <div class="sub-box" id="secEffects">
+      <div class="anim-prev" id="prevCostume"></div>
+        <div class="sub-box" id="secEffects">
         <h3 class="sub-box-title">Estadísticas (+/- suma o resta)</h3>
         <div class="grid grid-3">
           <div class="field"><label for="statDamage">Daño</label><input type="text" inputmode="decimal" id="statDamage" value="0" placeholder="+0.5 / -0.5"></div>
@@ -873,7 +875,8 @@
 </div>
 
 <!-- Modal: Editor de Enemigo / Boss -->
-<div class="overlay" id="famModal"><div class="sheet"><div class="sheet-header"><h2>Editor de familiar</h2><button class="icon-btn" type="button" data-close="famModal">&times;</button></div><div class="sheet-body"><div class="grid grid-2"><div class="field"><label for="fm_name">Nombre del familiar</label><input type="text" id="fm_name" step="0.1"></div><div class="field"><label for="fm_fid">ID / Variante (opcional)</label><input type="number" id="fm_fid" step="0.1"></div></div><div class="sub-box"><h3 class="sub-box-title">Sprite sheet y .anm2</h3><div class="field"><label>Sprite (.png)</label><input type="file" id="fm_png" accept="image/png"></div><div class="field"><label>.anm2</label><input type="file" id="fm_anm" accept=".anm2"></div><span class="hint" id="fm_files"></span></div><div class="sub-box"><h3 class="sub-box-title">Movimiento</h3><div class="field"><label for="fm_move">Tipo de movimiento</label><select id="fm_move"><option value="follow">Seguir al jugador</option><option value="roam">Caminar libremente</option><option value="chase">Perseguir enemigos</option><option value="orbit">Orbital</option></select></div><label class="check-label"><input type="checkbox" id="fm_fly"> <span>Puede flotar</span></label></div><div class="sub-box"><h3 class="sub-box-title">Ataque</h3><label class="check-label"><input type="checkbox" id="fm_shoots"> <span>Dispara lágrimas</span></label><div class="field"><label for="fm_look">Aspecto</label><select id="fm_look"><option value="">Lágrima normal</option><option value="BLOOD">Sangre</option><option value="BONE">Hueso</option><option value="TOOTH">Diente</option><option value="ROCK">Roca</option><option value="COIN">Moneda</option><option value="METALLIC">Metálica</option></select></div><div class="grid grid-2"><div class="field"><label for="fm_damage">Daño</label><input type="number" id="fm_damage" step="0.1"></div><div class="field"><label for="fm_rate">Cadencia (disparos/seg)</label><input type="number" id="fm_rate" step="0.1"></div><div class="field"><label for="fm_range">Rango (casillas)</label><input type="number" id="fm_range" step="0.1"></div><div class="field"><label for="fm_speed">Velocidad de disparo</label><input type="number" id="fm_speed" step="0.1"></div></div><label class="check-label"><input type="checkbox" id="fm_homing"> <span>Teledirigidas</span></label><label class="check-label"><input type="checkbox" id="fm_piercing"> <span>Penetrantes</span></label><label class="check-label"><input type="checkbox" id="fm_spectral"> <span>Espectrales</span></label></div><div class="sub-box"><h3 class="sub-box-title">Animaciones</h3><div class="field"><label for="fm_idle">Idle</label><select id="fm_idle"></select></div><div class="field"><label for="fm_walk">Caminata (opcional)</label><select id="fm_walk"></select></div><div class="field"><label for="fm_shoot">Ataque / disparo (opcional)</label><select id="fm_shoot"></select></div></div></div><div class="sheet-footer"><button class="btn" type="button" data-close="famModal">Cancelar</button><button class="btn btn-primary" type="button" id="fm_save">Guardar familiar</button></div></div></div>
+<div class="overlay" id="famModal"><div class="sheet"><div class="sheet-header"><h2>Editor de familiar</h2><button class="icon-btn" type="button" data-close="famModal">&times;</button></div><div class="sheet-body"><div class="grid grid-2"><div class="field"><label for="fm_name">Nombre del familiar</label><input type="text" id="fm_name" step="0.1"></div><div class="field"><label for="fm_fid">ID / Variante (opcional)</label><input type="number" id="fm_fid" step="0.1"></div></div><div class="sub-box"><h3 class="sub-box-title">Sprite sheet y .anm2</h3><div class="field"><label>Sprite (.png)</label><input type="file" id="fm_png" accept="image/png"></div><div class="field"><label>.anm2</label><input type="file" id="fm_anm" accept=".anm2"></div><span class="hint" id="fm_files"></span></div><div class="sub-box"><h3 class="sub-box-title">Movimiento</h3><div class="field"><label for="fm_move">Tipo de movimiento</label><select id="fm_move"><option value="follow">Seguir al jugador</option><option value="roam">Caminar libremente</option><option value="chase">Perseguir enemigos</option><option value="orbit">Orbital</option></select></div><label class="check-label"><input type="checkbox" id="fm_fly"> <span>Puede flotar</span></label></div><div class="sub-box"><h3 class="sub-box-title">Ataque</h3><label class="check-label"><input type="checkbox" id="fm_shoots"> <span>Dispara lágrimas</span></label><div class="field"><label for="fm_look">Aspecto</label><select id="fm_look"><option value="">Lágrima normal</option><option value="BLOOD">Sangre</option><option value="BONE">Hueso</option><option value="TOOTH">Diente</option><option value="ROCK">Roca</option><option value="COIN">Moneda</option><option value="METALLIC">Metálica</option></select></div><div class="grid grid-2"><div class="field"><label for="fm_damage">Daño</label><input type="number" id="fm_damage" step="0.1"></div><div class="field"><label for="fm_rate">Cadencia (disparos/seg)</label><input type="number" id="fm_rate" step="0.1"></div><div class="field"><label for="fm_range">Rango (casillas)</label><input type="number" id="fm_range" step="0.1"></div><div class="field"><label for="fm_speed">Velocidad de disparo</label><input type="number" id="fm_speed" step="0.1"></div></div><label class="check-label"><input type="checkbox" id="fm_homing"> <span>Teledirigidas</span></label><label class="check-label"><input type="checkbox" id="fm_piercing"> <span>Penetrantes</span></label><label class="check-label"><input type="checkbox" id="fm_spectral"> <span>Espectrales</span></label></div><div class="sub-box"><h3 class="sub-box-title">Animaciones</h3><div class="field"><label for="fm_idle">Idle</label><select id="fm_idle"></select></div><div class="field"><label for="fm_walk">Caminata (opcional)</label><select id="fm_walk"></select></div><div class="field"><label for="fm_shoot">Ataque / disparo (opcional)</label><select id="fm_shoot"></select></div><div class="anim-prev" id="prevFam"></div>
+        </div></div><div class="sheet-footer"><button class="btn" type="button" data-close="famModal">Cancelar</button><button class="btn btn-primary" type="button" id="fm_save">Guardar familiar</button></div></div></div>
 
 <div class="overlay" id="entityModal">
   <div class="sheet">
@@ -992,7 +995,8 @@
       </div>
 
       <!-- Movimiento & Animaciones -->
-      <div class="sub-box" id="entSecMove">
+      <div class="anim-prev" id="prevEnt"></div>
+        <div class="sub-box" id="entSecMove">
         <h3 class="sub-box-title">Movimiento y Animaciones</h3>
         <div class="grid grid-2">
           <div class="field">
@@ -1239,7 +1243,7 @@
 
 <div class="toast" id="toast"></div>
 
-<div id="tkModal" class="ovl"><div class="box"><h2>Nuevo Trinket</h2><label>Nombre (Inglés) *<input id="tk_name" type="text" value="" step="0.1"></label><label>Nombre en Español<input id="tk_nameEs" type="text" value="" step="0.1"></label><label>Subtítulo (Inglés)<input id="tk_desc" type="text" value="" step="0.1"></label><label>Subtítulo en Español<input id="tk_descEs" type="text" value="" step="0.1"></label><label>Descripción EID (Inglés)<input id="tk_eid" type="text" value="" step="0.1"></label><label>Descripción EID en Español<input id="tk_eidEs" type="text" value="" step="0.1"></label><label>ID numérico (opcional)<input id="tk_customId" type="text" value="" step="0.1"></label><label>Sprite del trinket (.png)<input type="file" id="tk_file" accept="image/png"></label><div class="g2"><label>Daño +/-<input id="tk_damage" type="number" value="0" step="0.1"></label><label>Lágrimas +/-<input id="tk_tears" type="number" value="0" step="0.1"></label><label>Velocidad +/-<input id="tk_speed" type="number" value="0" step="0.1"></label><label>Rango +/-<input id="tk_range" type="number" value="0" step="0.1"></label><label>Vel. lágrima +/-<input id="tk_shotspeed" type="number" value="0" step="0.1"></label><label>Suerte +/-<input id="tk_luck" type="number" value="0" step="0.1"></label><label>Daño %<input id="tk_mDamage" type="number" value="0" step="0.1"></label><label>Lágrimas %<input id="tk_mTears" type="number" value="0" step="0.1"></label><label>Velocidad %<input id="tk_mSpeed" type="number" value="0" step="0.1"></label><label>Monedas extra al limpiar (%)<input id="tk_coin" type="number" value="0" step="0.1"></label><label>Corazones extra (%)<input id="tk_heart" type="number" value="0" step="0.1"></label><label>Llaves extra (%)<input id="tk_key" type="number" value="0" step="0.1"></label><label>Bombas extra (%)<input id="tk_bomb" type="number" value="0" step="0.1"></label></div><label>Entidad aliada (type.variant.subtype)<input id="tk_ally" type="text" value="" step="0.1"></label><label>Código Lua propio<textarea id="tk_lua" placeholder="-- Variables: player, trinketID"></textarea></label><button type="button" id="tk_save">Guardar Trinket</button> <button type="button" class="x">Cancelar</button></div></div><div id="coModal" class="ovl"><div class="box"><h2>Editor de consumibles</h2><label>Tipo<select id="co_kind"><option value="card">Carta</option><option value="rune">Runa</option><option value="pill">Píldora</option></select></label><label>Nombre (Inglés) *<input id="co_name" type="text" step="0.1"></label><label>Nombre en Español<input id="co_nameEs" type="text" step="0.1"></label><label>Subtítulo (Inglés)<input id="co_desc" type="text" step="0.1"></label><label>Subtítulo en Español<input id="co_descEs" type="text"></label><label>Descripción EID (Inglés)<input id="co_eid" type="text" step="0.1"></label><label>Descripción EID en Español<input id="co_eidEs" type="text" step="0.1"></label><label>Sprite (cartas y runas; las píldoras usan los colores del juego)<input type="file" id="co_file" accept="image/png"></label><div class="g2"><label>Daño +/-<input id="co_damage" type="number" step="0.1"></label><label>Lágrimas +/-<input id="co_tears" type="number" step="0.1"></label><label>Velocidad +/-<input id="co_speed" type="number" step="0.1"></label><label>Rango +/-<input id="co_range" type="number" step="0.1"></label><label>Vel. lágrima +/-<input id="co_shotspeed" type="number" step="0.1"></label><label>Suerte +/-<input id="co_luck" type="number" step="0.1"></label></div><label>Estado a enemigos<select id="co_status"><option value="">Ninguno</option><option value="poison">Veneno</option><option value="burn">Quemadura</option><option value="freeze">Congelar</option><option value="fear">Miedo</option><option value="confusion">Confusión</option><option value="charm">Encanto</option></select></label><label>Generar pickups<select id="co_pickup"><option value="">Ninguno</option><option value="20">Monedas</option><option value="10">Corazones</option><option value="30">Llaves</option><option value="40">Bombas</option></select></label><label>Cantidad<input id="co_pickupCount" type="number" step="0.1"></label><label>Generar entidad (ID)<input id="co_entity" type="text" step="0.1"></label><label class="check-label"><input type="checkbox" id="co_friendly"> <span>Aliada</span></label><label>Voz del narrador<select id="co_voice"><option value="">Ninguno</option><option value="1">El Loco</option><option value="2">El Mago</option><option value="3">La Sacerdotisa</option><option value="4">La Emperatriz</option><option value="5">El Emperador</option><option value="6">El Hierofante</option><option value="7">Los Amantes</option><option value="8">El Carro</option><option value="9">La Justicia</option><option value="10">El Ermitaño</option><option value="11">La Rueda de la Fortuna</option><option value="12">La Fuerza</option><option value="13">El Colgado</option><option value="14">La Muerte</option><option value="15">La Templanza</option><option value="16">El Diablo</option><option value="17">La Torre</option><option value="18">La Estrella</option><option value="19">La Luna</option><option value="20">El Sol</option><option value="21">El Juicio</option><option value="22">El Mundo</option></select></label><label>Audio propio (tiene prioridad)<input type="file" id="co_sound" accept=".ogg,.wav,.mp3,audio/*"></label><label>Código Lua propio<textarea id="co_lua" placeholder="-- Variables: player, useFlags"></textarea></label><button type="button" id="co_save">Guardar consumible</button> <button type="button" class="x">Cancelar</button></div></div><div id="guide" class="ovl"><div class="box"><h2 data-es="Guía rápida" data-en="Quick guide">Guía rápida</h2><div class="art">🗂️ 📦 → 🎮</div><h3 data-es="1. Exportar" data-en="1. Export">1. Exportar</h3><p data-es="Pulsa Exportar .ZIP y descomprime en la carpeta mods. Borra antes la versión anterior." data-en="Tap Export .ZIP and unzip into the mods folder. Delete the old version first.">Pulsa Exportar .ZIP y descomprime en la carpeta mods. Borra antes la versión anterior.</p><div class="art">➕ → 🗡️ 💍 🚪 👾</div><h3 data-es="2. Crear" data-en="2. Create">2. Crear</h3><p data-es="El botón de añadir crea ítems, trinkets, salas y enemigos." data-en="The add button creates items, trinkets, rooms and enemies.">El botón de añadir crea ítems, trinkets, salas y enemigos.</p><div class="art">🧱🧱🚪
+<div id="tkModal" class="ovl"><div class="box"><h2>Nuevo Trinket</h2><label>Nombre (Inglés) *<input id="tk_name" type="text" value="" step="0.1"></label><label>Nombre en Español<input id="tk_nameEs" type="text" value="" step="0.1"></label><label>Subtítulo (Inglés)<input id="tk_desc" type="text" value="" step="0.1"></label><label>Subtítulo en Español<input id="tk_descEs" type="text" value="" step="0.1"></label><label>Descripción EID (Inglés)<input id="tk_eid" type="text" value="" step="0.1"></label><label>Descripción EID en Español<input id="tk_eidEs" type="text" value="" step="0.1"></label><label>ID numérico (opcional)<input id="tk_customId" type="text" value="" step="0.1"></label><label>Sprite del trinket (.png)<input type="file" id="tk_file" accept="image/png"></label><div class="g2"><label>Daño +/-<input id="tk_damage" type="number" value="0" step="0.1"></label><label>Lágrimas +/-<input id="tk_tears" type="number" value="0" step="0.1"></label><label>Velocidad +/-<input id="tk_speed" type="number" value="0" step="0.1"></label><label>Rango +/-<input id="tk_range" type="number" value="0" step="0.1"></label><label>Vel. lágrima +/-<input id="tk_shotspeed" type="number" value="0" step="0.1"></label><label>Suerte +/-<input id="tk_luck" type="number" value="0" step="0.1"></label><label>Daño %<input id="tk_mDamage" type="number" value="0" step="0.1"></label><label>Lágrimas %<input id="tk_mTears" type="number" value="0" step="0.1"></label><label>Velocidad %<input id="tk_mSpeed" type="number" value="0" step="0.1"></label><label>Monedas extra al limpiar (%)<input id="tk_coin" type="number" value="0" step="0.1"></label><label>Corazones extra (%)<input id="tk_heart" type="number" value="0" step="0.1"></label><label>Llaves extra (%)<input id="tk_key" type="number" value="0" step="0.1"></label><label>Bombas extra (%)<input id="tk_bomb" type="number" value="0" step="0.1"></label></div><label>Entidad aliada (type.variant.subtype)<input id="tk_ally" type="text" value="" step="0.1"></label><label>Código Lua propio<textarea id="tk_lua" placeholder="-- Variables: player, trinketID"></textarea></label><button type="button" id="tk_save">Guardar Trinket</button> <button type="button" class="x">Cancelar</button></div></div><div id="coModal" class="ovl"><div class="box"><h2>Editor de consumibles</h2><label>Tipo<select id="co_kind"><option value="card">Carta</option><option value="rune">Runa</option><option value="pill">Píldora</option></select></label><label>Nombre (Inglés) *<input id="co_name" type="text" step="0.1"></label><label>Nombre en Español<input id="co_nameEs" type="text" step="0.1"></label><label>Subtítulo (Inglés)<input id="co_desc" type="text" step="0.1"></label><label>Subtítulo en Español<input id="co_descEs" type="text"></label><label>Descripción EID (Inglés)<input id="co_eid" type="text" step="0.1"></label><label>Descripción EID en Español<input id="co_eidEs" type="text" step="0.1"></label><label>Sprite (cartas y runas; las píldoras usan los colores del juego)<input type="file" id="co_file" accept="image/png"></label><div class="g2"><label>Daño +/-<input id="co_damage" type="number" step="0.1"></label><label>Lágrimas +/-<input id="co_tears" type="number" step="0.1"></label><label>Velocidad +/-<input id="co_speed" type="number" step="0.1"></label><label>Rango +/-<input id="co_range" type="number" step="0.1"></label><label>Vel. lágrima +/-<input id="co_shotspeed" type="number" step="0.1"></label><label>Suerte +/-<input id="co_luck" type="number" step="0.1"></label></div><label>Estado a enemigos<select id="co_status"><option value="">Ninguno</option><option value="poison">Veneno</option><option value="burn">Quemadura</option><option value="freeze">Congelar</option><option value="fear">Miedo</option><option value="confusion">Confusión</option><option value="charm">Encanto</option></select></label><label>Generar pickups<select id="co_pickup"><option value="">Ninguno</option><option value="20">Monedas</option><option value="10">Corazones</option><option value="30">Llaves</option><option value="40">Bombas</option></select></label><label>Cantidad<input id="co_pickupCount" type="number" step="0.1"></label><label>Generar entidad (ID)<input id="co_entity" type="text" step="0.1"></label><label class="check-label"><input type="checkbox" id="co_friendly"> <span>Aliada</span></label><label>Voz del narrador<select id="co_voice"><option value="">Ninguno</option><option value="1">El Loco</option><option value="2">El Mago</option><option value="3">La Sacerdotisa</option><option value="4">La Emperatriz</option><option value="5">El Emperador</option><option value="6">El Hierofante</option><option value="7">Los Amantes</option><option value="8">El Carro</option><option value="9">La Justicia</option><option value="10">El Ermitaño</option><option value="11">La Rueda de la Fortuna</option><option value="12">La Fuerza</option><option value="13">El Colgado</option><option value="14">La Muerte</option><option value="15">La Templanza</option><option value="16">El Diablo</option><option value="17">La Torre</option><option value="18">La Estrella</option><option value="19">La Luna</option><option value="20">El Sol</option><option value="21">El Juicio</option><option value="22">El Mundo</option></select></label><label>Audio propio (tiene prioridad)<input type="file" id="co_sound" accept=".ogg,.wav,.mp3,audio/*"></label><label>Código Lua propio<textarea id="co_lua" placeholder="-- Variables: player, useFlags"></textarea></label><button type="button" id="co_save">Guardar consumible</button> <button type="button" class="x">Cancelar</button></div></div><div id="askModal" class="ovl" style="z-index:1001"><div class="box"><p id="askText"></p><button type="button" id="askYes"></button> <button type="button" id="askNo"></button></div></div><div id="guide" class="ovl"><div class="box"><h2 data-es="Guía rápida" data-en="Quick guide">Guía rápida</h2><div class="art">🗂️ 📦 → 🎮</div><h3 data-es="1. Exportar" data-en="1. Export">1. Exportar</h3><p data-es="Pulsa Exportar .ZIP y descomprime en la carpeta mods. Borra antes la versión anterior." data-en="Tap Export .ZIP and unzip into the mods folder. Delete the old version first.">Pulsa Exportar .ZIP y descomprime en la carpeta mods. Borra antes la versión anterior.</p><div class="art">➕ → 🗡️ 💍 🚪 👾</div><h3 data-es="2. Crear" data-en="2. Create">2. Crear</h3><p data-es="El botón de añadir crea ítems, trinkets, salas y enemigos." data-en="The add button creates items, trinkets, rooms and enemies.">El botón de añadir crea ítems, trinkets, salas y enemigos.</p><div class="art">🧱🧱🚪
 🧱👾🧱</div><h3 data-es="3. Salas" data-en="3. Rooms">3. Salas</h3><p data-es="Un enemigo solo aparece si está dentro de una sala (o es boss con sus pisos). Pon peso alto para probar." data-en="An enemy only appears if it is inside a room (or is a boss with floors). Use a high weight to test.">Un enemigo solo aparece si está dentro de una sala (o es boss con sus pisos). Pon peso alto para probar.</p><div class="art">👾 ⚔ 🆚</div><h3 data-es="4. Bosses" data-en="4. Bosses">4. Bosses</h3><p data-es="Para pantalla VS y música marca la opción StageAPI y activa ese mod en el juego." data-en="For VS screen and music check the StageAPI option and enable that mod in game.">Para pantalla VS y música marca la opción StageAPI y activa ese mod en el juego.</p><div class="art">💾 ⚠</div><h3 data-es="Importante" data-en="Important">Importante</h3><p data-es="Guarda el .ZIP como respaldo: los audios e imágenes pueden llenar el navegador." data-en="Keep the .ZIP as a backup: audio and images can fill browser storage.">Guarda el .ZIP como respaldo: los audios e imágenes pueden llenar el navegador.</p><button type="button" class="x" data-es="Entendido" data-en="Got it">Entendido</button></div></div>
 
 <script>
@@ -1522,7 +1526,18 @@
     const el = $("toast"); el.textContent = msg; el.classList.add("show");
     clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
   }
-  function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch (e) { showToast(state.lang === "en" ? "Not saved: browser storage is full. Export the .ZIP now." : "No se guardó: almacenamiento lleno. Exporta el .ZIP ahora."); }
+  }
+  function ask(msg, yes) {
+    const en = state.lang === "en", map = { "¿Eliminar este ítem?": "Delete this item?", "¿Eliminar esta sala?": "Delete this room?", "¿Eliminar esta entidad?": "Delete this entity?" };
+    $("askText").textContent = (en && map[msg]) || msg;
+    $("askYes").textContent = en ? "Confirm" : "Confirmar"; $("askNo").textContent = en ? "Cancel" : "Cancelar";
+    $("askYes").onclick = () => { $("askModal").classList.remove("open"); yes(); };
+    $("askNo").onclick = () => $("askModal").classList.remove("open");
+    $("askModal").classList.add("open");
+  }
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("tboi_mod_creator_v4") || localStorage.getItem("tboi_mod_creator_v3");
@@ -1672,7 +1687,7 @@
       editBtn.addEventListener("click", () => openItemModal(idx));
       const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "icon-btn danger"; delBtn.textContent = "🗑";
       delBtn.addEventListener("click", () => {
-        if (confirm("¿Eliminar este ítem?")) { state.items.splice(idx, 1); saveState(); renderItems(); showToast("Ítem eliminado"); }
+        ask("¿Eliminar este ítem?", () => { state.items.splice(idx, 1); saveState(); renderItems(); showToast("Ítem eliminado"); });
       });
       actions.appendChild(editBtn); actions.appendChild(delBtn);
       row.appendChild(sprite); row.appendChild(info); row.appendChild(actions); list.appendChild(row);
@@ -1707,7 +1722,7 @@
       editBtn.addEventListener("click", () => openRoomModal(idx));
       const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "icon-btn danger"; delBtn.textContent = "🗑";
       delBtn.addEventListener("click", () => {
-        if (confirm("¿Eliminar esta sala?")) { state.rooms.splice(idx, 1); saveState(); renderRooms(); showToast("Sala eliminada"); }
+        ask("¿Eliminar esta sala?", () => { state.rooms.splice(idx, 1); saveState(); renderRooms(); showToast("Sala eliminada"); });
       });
       actions.appendChild(editBtn); actions.appendChild(delBtn);
       row.appendChild(ico); row.appendChild(info); row.appendChild(actions); list.appendChild(row);
@@ -2170,7 +2185,7 @@
       const spawn = (t, v, st, count, friendly) => lines.push(`    for i = 1, ${count} do`, `        local e = Isaac.Spawn(${t}, ${v}, ${st}, Game():GetRoom():FindFreePickupSpawnPosition(player.Position, 0, true), Vector.Zero, player)`, ...(friendly ? [`        e:AddCharmed(EntityRef(player), -1)`, `        e:AddEntityFlags(EntityFlag.FLAG_FRIENDLY | EntityFlag.FLAG_PERSISTENT)`] : []), `    end`);
       if (n(c.pickup)) spawn(5, n(c.pickup), 0, Math.max(1, n(c.pickupCount)), false);
       if (c.entity) spawn(...idParts(c.entity), 1, !!c.friendly);
-      if ((c.lua || "").trim()) lines.push(...c.lua.split("\n").map((l) => `    ${l}`));
+      if (usable(c.lua)) lines.push(userCode(`cons_${i + 1}`, c.lua, "player, useFlags"));
       lines.push(`end`, `mod:AddCallback(ModCallbacks.${pill ? "MC_USE_PILL" : "MC_USE_CARD"}, mod.Use_${k}, ${k})`);
       if (stats.length) {
         lines.push(`function mod:Cache_${k}(player, flag)`, `    local m = player:GetData().n_${k} or 0`);
@@ -2215,7 +2230,7 @@
           `            if not found then`, `                local e = Isaac.Spawn(${a[0]}, ${a[1] || 0}, ${a[2] || 0}, player.Position, Vector.Zero, player)`,
           `                e:AddCharmed(EntityRef(player), -1)`, `                e:AddEntityFlags(EntityFlag.FLAG_FRIENDLY | EntityFlag.FLAG_PERSISTENT)`, `            end`, `        end`, `    end`, `end`, `mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.Ally_${k})`);
       }
-      if ((t.lua || "").trim()) lines.push(`function mod:Lua_${k}(player)`, `    local trinketID = ${k}`, `    if not player:HasTrinket(trinketID) then return end`, ...t.lua.split("\n").map((l) => `    ${l}`), `end`, `mod:AddCallback(ModCallbacks.MC_POST_PEFFECT_UPDATE, mod.Lua_${k})`);
+      if (usable(t.lua)) lines.push(`function mod:Lua_${k}(player)`, `    local trinketID = ${k}`, `    if not player:HasTrinket(trinketID) then return end`, userCode(`trinket_${i + 1}`, t.lua, "player, trinketID"), `end`, `mod:AddCallback(ModCallbacks.MC_POST_PEFFECT_UPDATE, mod.Lua_${k})`);
       const eid = (txt, name, lang) => { if (txt) lines.push(`if EID then EID:addTrinket(${k}, "${escapeLua(txt)}", "${escapeLua(name)}", "${lang}") end`); };
       eid(t.eid, t.name, "en_us"); eid(t.eidEs, t.nameEs || t.name, "spa"); lines.push(``);
     });
@@ -2259,7 +2274,29 @@
     });
     if ((state.familiars || []).some((f) => f.shoots)) lines.push(`function mod:FamTearRange(tear)`, `    local m = tear:GetData().maxFrames`, `    if m and tear.FrameCount > m then tear:Die() end`, `end`, `mod:AddCallback(ModCallbacks.MC_POST_TEAR_UPDATE, mod.FamTearRange)`, ``);
   }
+  const SAMPLES = {
+    active: "-- Sube el daño en esta habitación\nplayer:GetEffects():AddCollectibleEffect(CollectibleType.COLLECTIBLE_BOOK_OF_BELIAL)",
+    passive: "-- Cura medio corazón cada 10 segundos\nif player.FrameCount % 300 == 0 then\n    player:AddHearts(1)\nend",
+    entCustomLua: "-- Ataque simple: dispara al jugador cada 2 segundos\nif target and npc.FrameCount % 60 == 0 then\n    mod.Shoot(npc, (target.Position - npc.Position):Normalized() * 8, 0, \"\")\nend",
+    tk_lua: "-- Una moneda cada 20 segundos\nif player.FrameCount % 600 == 0 then\n    player:AddCoins(1)\nend",
+    co_lua: "-- Da dos llaves al usarlo\nplayer:AddKeys(2)"
+  };
+  const bare = (c) => String(c || "").replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--.*$/gm, "").replace(/\s+/g, "");
+  const usable = (c) => !!bare(c) && !Object.values(SAMPLES).some((x) => bare(x) === bare(c));
+  let userFiles = {};
+  function userCode(id, code, args) {
+    const folder = `tmoi_${getModDir()}`.replace(/\W/g, "_");
+    userFiles[`${folder}/${id}.lua`] = `return function(mod, ITEMS, ${args})\nlocal game = Game()\n${code}\nend\n`;
+    return `    mod.User("${folder}.${id}", ITEMS, ${args})`;
+  }
+  function pushUserLoader(lines) {
+    lines.push(`local loaded, reported = {}, {}`, `function mod.User(name, items, ...)`, `    if loaded[name] == nil then`, `        local ok, fn = pcall(function() return include(name) end)`,
+      `        loaded[name] = ok and type(fn) == "function" and fn or false`, `        if not loaded[name] then Isaac.DebugString("[mod] ERROR de codigo en " .. name .. ": " .. tostring(fn)) end`, `    end`,
+      `    if not loaded[name] then return nil end`, `    local ok, res = pcall(loaded[name], mod, items, ...)`, `    if ok then return res end`,
+      `    if not reported[name] then reported[name] = true; Isaac.DebugString("[mod] ERROR al ejecutar " .. name .. ": " .. tostring(res)) end`, `end`, ``);
+  }
   function generateMainLua() {
+    userFiles = {};
     const modName = escapeLua(state.meta.name || "My Mod");
     const lines = [
       `-- ${modName} v${escapeLua(state.meta.version || "1.0")} by ${escapeLua(state.meta.author || "Unknown")}`,
@@ -2268,6 +2305,7 @@
       ``
     ];
 
+    pushUserLoader(lines);
     if (!state.items.length && !state.entities.length && !(state.trinkets || []).length && !(state.consumables || []).length && !(state.familiars || []).length) {
       lines.push(`-- Añade ítems o enemigos en el editor para generar su código Lua automáticamente.`);
       return lines.join("\n");
@@ -2381,7 +2419,7 @@
         lines.push(it.throwable ? `function mod:Impact_${key}(itemID, rng, player, flags, hitPos)` : `function mod:OnUse_${key}(itemID, rng, player, flags, activeSlot, varData)`);
         heartCalls(it, HEARTS.map((h) => h[0])).forEach((c) => lines.push(`    ${c}`));
         lines.push(`    local function efecto()`);
-        if (it.customLua && it.customLua.trim()) it.customLua.trim().split(/\r?\n/).forEach((ln) => lines.push(`        ${ln}`));
+        if (usable(it.customLua)) lines.push(`        return ` + userCode(`item_${state.items.indexOf(it) + 1}`, it.customLua, it.throwable ? "player, rng, itemID, flags, hitPos" : "player, rng, itemID, flags, activeSlot, varData").trim());
         else lines.push(`        -- Añade aquí el efecto del ítem activo`);
         lines.push(`    end`);
         lines.push(`    local res = efecto()`);
@@ -2393,7 +2431,7 @@
         lines.push(``);
       });
 
-      const passiveCustomLua = state.items.filter((it) => it.type !== "active" && it.customLua && it.customLua.trim());
+      const passiveCustomLua = state.items.filter((it) => it.type !== "active" && usable(it.customLua));
       if (passiveCustomLua.length) {
         lines.push(`function mod:OnPeffectUpdate(player)`);
         passiveCustomLua.forEach((it) => {
@@ -2401,7 +2439,7 @@
           lines.push(`    if player:HasCollectible(ITEMS.${key}) then`);
           lines.push(`        local itemID = ITEMS.${key}`);
           lines.push(`        local rng = player:GetCollectibleRNG(itemID)`);
-          it.customLua.trim().split(/\r?\n/).forEach((ln) => lines.push(`        ${ln}`));
+          lines.push(userCode(`item_${state.items.indexOf(it) + 1}`, it.customLua, "player, rng, itemID"));
           lines.push(`    end`);
         });
         lines.push(`end`);
@@ -2517,8 +2555,8 @@
         lines.push(`        b.left = b.left - 1`);
         lines.push(`        if b.left <= 0 then data.burst = nil end`);
         lines.push(`    end`);
-        if (en.useCustomLua && en.customLua.trim()) {
-          en.customLua.trim().split(/\r?\n/).forEach((ln) => lines.push(`    ${ln}`));
+        if (en.useCustomLua && usable(en.customLua)) {
+          lines.push(userCode(`enemy_${state.entities.indexOf(en) + 1}`, en.customLua, "npc, target, rng, sprite, data"));
         } else if (en.attacks && en.attacks.length) {
           lines.push(`    data.atkTimer = (data.atkTimer or ${Math.round(en.intervalMin * 30)})`);
           lines.push(`    if not data.isAttacking then data.atkTimer = data.atkTimer - 1 end`);
@@ -2921,7 +2959,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
       editBtn.addEventListener("click", () => openEntityModal(idx));
       const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "icon-btn danger"; delBtn.textContent = "🗑";
       delBtn.addEventListener("click", () => {
-        if (confirm("¿Eliminar esta entidad?")) { state.entities.splice(idx, 1); saveState(); renderEntities(); showToast("Entidad eliminada"); }
+        ask("¿Eliminar esta entidad?", () => { state.entities.splice(idx, 1); saveState(); renderEntities(); showToast("Entidad eliminada"); });
       });
       actions.appendChild(editBtn); actions.appendChild(delBtn);
       row.appendChild(sp); row.appendChild(info); row.appendChild(actions); list.appendChild(row);
@@ -2967,7 +3005,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
   }
 
   function openEntityModal(index) {
-    $("entDeathFx").value = ""; $("entDeathId").value = "13.0.0"; $("entDeathCount").value = "3";
+    populateSoundSelect(""); $("entDeathSfx").innerHTML = $("atkSound").innerHTML; $("entDeathFx").value = ""; $("entDeathId").value = "13.0.0"; $("entDeathCount").value = "3";
     $("entSize").value = "1"; tempMusic = null; showMusic(); $("entDeathSfx").value = ""; tempDeathSound = null; showDeathSound();
     $("editEntityIndex").value = String(index); $("entityModalBody").scrollTop = 0;
     if (index >= 0) {
@@ -3235,8 +3273,12 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
   function autoAnm2(sp, names) {
     const b = dataUrlToBytes(sp.dataUrl), v = new DataView(b.buffer);
     const png = b[1] === 0x50, w = png ? v.getUint32(16) : 32, h = png ? v.getUint32(20) : 32;
+    const bounce = (xml) => { const f = xml.match(/<LayerAnimation [^>]*>(<Frame [^>]*\/>)/)[1], r = xml.match(/<RootAnimation>(<Frame [^>]*\/>)/)[1];
+      const steps = [[-30, 80, 120], [-12, 90, 110], [0, 125, 75], [-10, 90, 112], [-3, 100, 100], [0, 110, 90], [0, 100, 100]];
+      const all = steps.map(([y, sx, sy]) => f.replace('YPosition="0"', `YPosition="${y}"`).replace('XScale="100" YScale="100"', `XScale="${sx}" YScale="${sy}"`).replace('Delay="4"', 'Delay="3"')).join("");
+      return xml.replace('FrameNum="4"', 'FrameNum="21"').replace(r, () => r.replace('Delay="4"', 'Delay="21"')).replace(f, () => all); };
     const anim = (n, loop) => `<Animation Name="${n}" FrameNum="4" Loop="${loop}"><RootAnimation><Frame XPosition="0" YPosition="0" Delay="4" Visible="true" XScale="100" YScale="100" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/></RootAnimation><LayerAnimations><LayerAnimation LayerId="0" Visible="true"><Frame XPosition="0" YPosition="0" XPivot="${Math.floor(w / 2)}" YPivot="${h}" XCrop="0" YCrop="0" Width="${w}" Height="${h}" XScale="100" YScale="100" Delay="4" Visible="true" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/></LayerAnimation></LayerAnimations><NullAnimations/><Triggers/></Animation>`;
-    return `<AnimatedActor><Info CreatedBy="TBOI Mod Creator" CreatedOn="" Version="1" Fps="30"/><Content><Spritesheets><Spritesheet Path="${escapeXml(sp.fileName)}" Id="0"/></Spritesheets><Layers><Layer Name="body" Id="0" SpritesheetId="0"/></Layers><Nulls/><Events/></Content><Animations DefaultAnimation="Idle">${names ? names.map((n) => anim(n, n === "Idle")).join("") : anim("Idle", true) + anim("Death", false)}</Animations></AnimatedActor>`;
+    return `<AnimatedActor><Info CreatedBy="TBOI Mod Creator" CreatedOn="" Version="1" Fps="30"/><Content><Spritesheets><Spritesheet Path="${escapeXml(sp.fileName)}" Id="0"/></Spritesheets><Layers><Layer Name="body" Id="0" SpritesheetId="0"/></Layers><Nulls/><Events/></Content><Animations DefaultAnimation="Idle">${names ? names.map((n) => n === "Appear" ? bounce(anim(n, false)) : anim(n, n === "Idle")).join("") : anim("Idle", true) + anim("Death", false)}</Animations></AnimatedActor>`;
   }
   async function buildModFiles() {
     let i0 = 0;
@@ -3338,6 +3380,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
       if (old) old.content = old.content.replace("</entities>", () => xml);
       else files.push({ path, content: `<entities anm2root="gfx/monsters/" version="5">\n${xml}\n` });
     }
+    Object.entries(userFiles).forEach(([path, content]) => files.push({ path: `${dir}/${path}`, content }));
     return { dir, files };
   }
   async function exportModZip() {
@@ -3391,7 +3434,6 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
   $("btnSaveAttack").addEventListener("click", saveAttackFromModal);
   $("atkType").addEventListener("change", updateAttackTypePanels);
   $("atkShootKind").addEventListener("change", updateAttackTypePanels);
-  $("entDeathSfx").innerHTML = $("atkSound").innerHTML;
   $("entDeathClear").addEventListener("click", () => { tempDeathSound = null; showDeathSound(); });
   $("entDeathFile").addEventListener("change", async (e) => {
     const file = e.target.files[0]; if (!file) return;
@@ -3699,12 +3741,60 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
   $("coList").addEventListener("click", (e) => {
     const { e: ed, d } = e.target.closest("button")?.dataset || {};
     if (ed !== undefined) openConsumable(+ed);
-    if (d !== undefined && confirm(state.lang === "en" ? "Delete this consumable?" : "¿Eliminar este consumible?")) { state.consumables.splice(+d, 1); saveState(); renderConsumables(); }
+    if (d !== undefined) ask(state.lang === "en" ? "Delete this consumable?" : "¿Eliminar este consumible?", () => { state.consumables.splice(+d, 1); saveState(); renderConsumables(); });
   });
   Object.assign(EN, {"Entidad aliada (type.variant.subtype)": "Friendly entity (type.variant.subtype)", "Explosivas (como Ipecac)": "Explosive (like Ipecac)", "Objeto lanzable (solo activos): el efecto ocurre al impactar": "Throwable (actives only): effect happens on impact", "Tipo": "Type", "Carta": "Card", "Runa": "Rune", "Píldora": "Pill", "Nombre (Inglés) *": "Name (English) *", "Nombre en Español": "Name in Spanish", "Subtítulo (Inglés)": "Subtitle (English)", "Descripción EID (Inglés)": "EID description (English)", "Descripción EID en Español": "EID description in Spanish", "Sprite (cartas y runas; las píldoras usan los colores del juego)": "Sprite (cards and runes; pills use the game colors)", "Daño +/-": "Damage +/-", "Lágrimas +/-": "Tears +/-", "Velocidad +/-": "Speed +/-", "Rango +/-": "Range +/-", "Vel. lágrima +/-": "Shot speed +/-", "Suerte +/-": "Luck +/-", "Estado a enemigos": "Status on enemies", "Ninguno": "None", "Veneno": "Poison", "Quemadura": "Burn", "Congelar": "Freeze", "Miedo": "Fear", "Confusión": "Confusion", "Encanto": "Charm", "Generar pickups": "Spawn pickups", "Monedas": "Coins", "Corazones": "Hearts", "Llaves": "Keys", "Bombas": "Bombs", "Cantidad": "Amount", "Generar entidad (ID)": "Spawn entity (ID)", "Aliada": "Friendly", "Voz del narrador": "Narrator voice", "El Loco": "The Fool", "El Mago": "The Magician", "La Sacerdotisa": "The High Priestess", "La Emperatriz": "The Empress", "El Emperador": "The Emperor", "El Hierofante": "The Hierophant", "Los Amantes": "The Lovers", "El Carro": "The Chariot", "La Justicia": "Justice", "El Ermitaño": "The Hermit", "La Rueda de la Fortuna": "Wheel of Fortune", "La Fuerza": "Strength", "El Colgado": "The Hanged Man", "La Muerte": "Death", "La Templanza": "Temperance", "El Diablo": "The Devil", "La Torre": "The Tower", "La Estrella": "The Stars", "La Luna": "The Moon", "El Sol": "The Sun", "El Juicio": "Judgement", "El Mundo": "The World", "Audio propio (tiene prioridad)": "Custom audio (takes priority)", "Código Lua propio": "Custom Lua code", "Editor de consumibles": "Consumable editor", "Guardar consumible": "Save consumable", "Consumibles": "Consumables", "Nuevo consumible": "New consumable", "Carta, runa o píldora.": "Card, rune or pill.", "Sin consumibles": "No consumables"});
+  Object.entries({ customLua: null, entCustomLua: 0, tk_lua: 0, co_lua: 0 }).forEach(([id]) => {
+    const area = $(id), btn = document.createElement("button");
+    const sample = () => SAMPLES[id] || SAMPLES[$("itemType").value === "active" ? "active" : "passive"];
+    btn.type = "button"; btn.className = "btn"; btn.textContent = "Insertar ejemplo";
+    btn.addEventListener("click", () => { if (!area.value.trim()) area.value = sample(); });
+    area.addEventListener("focus", () => { area.placeholder = sample(); });
+    area.after(btn);
+  });
+  const previews = [["prevEnt", () => [tempEntAnm2?.content, tempEntSprite?.dataUrl]], ["prevCostume", () => [tempAnm2?.content, tempCostumeSprite?.dataUrl]], ["prevFam", () => [fmAnm, fmPng]]].map(([id, get]) => ({ id, get, key: "", anims: [] }));
+  function buildPreview(p, xml, png) {
+    const box = $(p.id); box.innerHTML = ""; p.anims = [];
+    if (!xml || !png) return;
+    const doc = new DOMParser().parseFromString(xml, "text/xml"), img = new Image(), num = (el, a, d = 0) => parseFloat(el.getAttribute(a) ?? d);
+    img.src = png;
+    doc.querySelectorAll("Animations > Animation").forEach((an) => {
+      const fig = document.createElement("figure"), cv = document.createElement("canvas"), cap = document.createElement("figcaption");
+      cv.width = cv.height = 96; cap.textContent = an.getAttribute("Name"); fig.append(cv, cap); box.append(fig);
+      const layers = [...an.querySelectorAll("LayerAnimations > LayerAnimation")].filter((l) => l.getAttribute("Visible") !== "false").map((l) => [...l.querySelectorAll("Frame")]);
+      p.anims.push({ cv, img, layers, len: num(an, "FrameNum", 1) || 1, num });
+    });
+  }
+  setInterval(() => {
+    previews.forEach((p) => {
+      if (!$(p.id).closest(".open")) return;
+      const [xml, png] = p.get(), key = `${xml?.length}|${png?.length}|${xml?.slice(-200)}|${png?.slice(-60)}`;
+      if (key !== p.key) { p.key = key; buildPreview(p, xml, png); }
+      p.anims.forEach(({ cv, img, layers, len, num }) => {
+        const g = cv.getContext("2d"), t = Math.floor(performance.now() / 33) % len;
+        g.clearRect(0, 0, 96, 96); g.imageSmoothingEnabled = false;
+        layers.forEach((frames) => {
+          let acc = 0; const f = frames.find((x) => (acc += num(x, "Delay", 1)) > t);
+          if (!f || f.getAttribute("Visible") === "false") return;
+          const w = num(f, "Width"), h = num(f, "Height");
+          g.save(); g.translate(48 + num(f, "XPosition"), 70 + num(f, "YPosition")); g.scale(num(f, "XScale", 100) / 100, num(f, "YScale", 100) / 100); g.rotate(num(f, "Rotation") * Math.PI / 180);
+          if (img.complete && w && h) g.drawImage(img, num(f, "XCrop"), num(f, "YCrop"), w, h, -num(f, "XPivot"), -num(f, "YPivot"), w, h);
+          g.restore();
+        });
+      });
+    });
+  }, 66);
+  Object.assign(EN, {"Insertar ejemplo": "Insert example"});
+  $("btnReset").addEventListener("click", () => ask(state.lang === "en"
+    ? "This deletes ALL items, trinkets, consumables, familiars, rooms and enemies. It cannot be undone. Export a .ZIP first if you want a backup."
+    : "Se borrarán TODOS los ítems, trinkets, consumibles, familiares, salas y enemigos. No se puede deshacer. Exporta antes un .ZIP si quieres una copia.", () => {
+      [STORAGE_KEY, "tboi_mod_creator_v4", "tboi_mod_creator_v3"].forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
+      location.reload();
+    }));
+  Object.assign(EN, { "Borrar todo y empezar un proyecto nuevo": "Delete everything and start a new project" });
   let fmIndex = -1, fmPng = null, fmAnm = null;
   const FM = ["name", "fid", "move", "look", "damage", "rate", "range", "speed", "idle", "walk", "shoot"], FMC = ["fly", "shoots", "homing", "piercing", "spectral"];
-  function renderFamiliars() {
+  function renderFamCards() {
     state.familiars ||= [];
     $("fmCountBadge").textContent = String(state.familiars.length);
     $("fmList").innerHTML = state.familiars.length ? '<div class="item-list">' + state.familiars.map((f, i) => `<div class="item-row"><div class="item-sprite-preview">${f.png ? `<img src="${f.png}">` : "👶"}</div><div class="item-info"><div class="item-name">${escapeXml(f.name)}</div><div class="item-meta"><span class="tag">3.${famVariant(f, i)}</span></div></div><div class="item-actions"><button type="button" class="icon-btn" data-e="${i}">✎</button><button type="button" class="icon-btn danger" data-d="${i}">🗑</button></div></div>`).join("") + "</div>" : '<div class="empty-state">Sin familiares</div>';
@@ -3729,12 +3819,12 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
     if (!f.name) return showToast("Escribe un nombre para el ítem");
     state.familiars ||= []; Object.assign(f, { png: fmPng, anm2: fmAnm, uid: state.familiars[fmIndex]?.uid || "f" + Date.now() });
     if (fmIndex < 0) state.familiars.push(f); else state.familiars[fmIndex] = f;
-    saveState(); renderFamiliars(); closeModal("famModal");
+    saveState(); renderFamCards(); closeModal("famModal");
   });
   $("fmList").addEventListener("click", (e) => {
     const { e: ed, d } = e.target.closest("button")?.dataset || {};
     if (ed !== undefined) openFamiliar(+ed);
-    if (d !== undefined && confirm(state.lang === "en" ? "Delete this familiar?" : "¿Eliminar este familiar?")) { state.familiars.splice(+d, 1); saveState(); renderFamiliars(); }
+    if (d !== undefined) ask(state.lang === "en" ? "Delete this familiar?" : "¿Eliminar este familiar?", () => { state.familiars.splice(+d, 1); saveState(); renderFamCards(); });
   });
   Object.assign(EN, {"Subtítulo en Español": "Subtitle in Spanish", "Nombre del familiar": "Familiar name", "ID / Variante (opcional)": "ID / Variant (optional)", "Sprite sheet y .anm2": "Sprite sheet & .anm2", "Movimiento": "Movement", "Tipo de movimiento": "Movement type", "Seguir al jugador": "Follow the player", "Caminar libremente": "Roam freely", "Perseguir enemigos": "Chase enemies", "Orbital": "Orbital", "Puede flotar": "Can float", "Ataque": "Attack", "Dispara lágrimas": "Shoots tears", "Aspecto": "Appearance", "Lágrima normal": "Normal tear", "Sangre": "Blood", "Hueso": "Bone", "Diente": "Tooth", "Roca": "Rock", "Moneda": "Coin", "Metálica": "Metallic", "Daño": "Damage", "Cadencia (disparos/seg)": "Fire rate (shots/sec)", "Rango (casillas)": "Range (tiles)", "Velocidad de disparo": "Shot speed", "Teledirigidas": "Homing", "Penetrantes": "Piercing", "Espectrales": "Spectral", "Animaciones": "Animations", "Caminata (opcional)": "Walk (optional)", "Ataque / disparo (opcional)": "Attack / shoot (optional)", "Editor de familiar": "Familiar editor", "Guardar familiar": "Save familiar", "Familiares": "Familiars", "Nuevo familiar": "New familiar", "Sprite, movimiento, disparo y animaciones.": "Sprite, movement, shooting and animations.", "Familiar custom que otorga": "Custom familiar granted", "Sin familiares": "No familiars"});
   const originals = new WeakMap();
@@ -3776,7 +3866,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
   $("tkList").addEventListener("click", (e) => {
     const { e: ed, d } = e.target.closest("button")?.dataset || {};
     if (ed !== undefined) openTrinket(+ed);
-    if (d !== undefined && confirm(state.lang === "en" ? "Delete this trinket?" : "¿Eliminar este trinket?")) { state.trinkets.splice(+d, 1); saveState(); renderTrinkets(); }
+    if (d !== undefined) ask(state.lang === "en" ? "Delete this trinket?" : "¿Eliminar este trinket?", () => { state.trinkets.splice(+d, 1); saveState(); renderTrinkets(); });
   });
   $("entMusicClear").addEventListener("click", () => { tempMusic = null; showMusic(); });
   $("entMusic").addEventListener("change", (e) => { const f = e.target.files[0], r = new FileReader(); if (!f) return; r.onload = () => { tempMusic = { name: f.name, data: r.result }; showMusic(); }; r.readAsDataURL(f); });
@@ -3785,7 +3875,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
   document.querySelectorAll(".ovl .x").forEach((b) => b.addEventListener("click", () => b.closest(".ovl").classList.remove("open")));
   const watch = new MutationObserver(() => { watch.disconnect(); translateTree(document.body); guideLang(); watchOn(); });
   function watchOn() { watch.observe(document.body, { childList: true, subtree: true, characterData: true }); }
-  loadState(); state.lang = "en"; syncMetaInputs(); applyLanguage(); renderTrinkets(); renderConsumables(); renderFamiliars(); translateTree(document.body); watchOn(); guideLang(); openModal("guide");
+  loadState(); state.lang = "en"; syncMetaInputs(); applyLanguage(); renderTrinkets(); renderConsumables(); renderFamCards(); translateTree(document.body); watchOn(); guideLang(); openModal("guide");
    renderItems(); renderRooms(); renderEntities();
 })();
 </script>
