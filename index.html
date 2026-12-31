@@ -770,6 +770,8 @@
           <div class="field">
             <label for="roomWeight">Peso de aparición (Weight)</label>
             <input type="number" id="roomWeight" min="0.1" step="0.1" value="1.0">
+            <label for="roomWater">Agua / sangre en el suelo (0 = según el juego, 1 = inundada)</label>
+            <input type="number" id="roomWater" min="0" max="1" step="0.1" value="0">
           </div>
         </div>
         <div class="field">
@@ -1006,7 +1008,7 @@
               <option value="chase">Persigue al jugador</option>
               <option value="roam">Se mueve libremente (normal, con pausas)</option>
               <option value="roam_constant">Se mueve libremente (constante)</option>
-              <option value="bounce">Rebota en diagonal</option>
+              <option value="bounce">Rebota en diagonal</option><option value="cardinal">Cuatro direcciones (como Chub)</option>
             </select>
           </div>
           <div class="field">
@@ -1090,6 +1092,7 @@
       <div class="field"><label for="entMusic">Música de batalla en loop (.ogg, solo StageAPI)</label><input type="file" id="entMusic" accept=".ogg"><span class="hint" id="entMusicName"></span> <button type="button" id="entMusicClear">Quitar audio</button></div>
       <div class="field"><label for="entDeathFile">Sonido de muerte propio (.ogg, .wav, .mp3)</label><input type="file" id="entDeathFile" accept=".ogg,.wav,.mp3,audio/*"><span class="hint" id="entDeathName"></span> <button type="button" id="entDeathClear">Quitar audio</button></div>
 
+      <div class="grid grid-2"><div class="field"><label for="entCreep">Creep que deja al moverse</label><select id="entCreep"><option value="">Ninguno</option><option value="CREEP_RED">Rojo (daña)</option><option value="CREEP_GREEN">Verde</option><option value="CREEP_YELLOW">Amarillo</option><option value="CREEP_WHITE">Blanco (ralentiza)</option><option value="CREEP_BLACK">Negro (alquitrán)</option><option value="CREEP_SLIPPERY_BROWN">Marrón resbaladizo</option></select></div><div class="field"><label for="entCreepTime">Duración del creep (seg)</label><input type="number" id="entCreepTime" min="0" step="0.1" value="2"></div></div><div class="sub-box"><h3 class="sub-box-title">Fases de boss</h3><span class="hint">Escribe los números de los ataques separados por comas, en el orden deseado. Ej.: 2,3,2</span><div class="field"><label for="entBaseAtk">Ataques de la fase inicial (vacío = todos)</label><input type="text" id="entBaseAtk"></div><div id="phaseList"></div><button type="button" class="btn" id="btnAddPhase">+ Añadir fase</button></div>
       <!-- Recompensa de Boss -->
       <div class="sub-box" id="entSecReward" style="display:none;">
         <h3 class="sub-box-title">Recompensa al morir (Boss)</h3>
@@ -1747,7 +1750,7 @@
     $("roomName").value = tempRoom.name || "New Room";
     $("roomId").value = tempRoom.id || "";
     $("roomType").value = tempRoom.type || "normal";
-    $("roomWeight").value = String(tempRoom.weight ?? 1.0);
+    $("roomWeight").value = String(tempRoom.weight ?? 1.0); $("roomWater").value = String(tempRoom.water || 0);
     renderChips("roomFloorChips", ROOM_FLOORS, tempRoom.floors || ["universal"]);
     edLockMode = false; edEraseMode = false;
     $("btnLockMode").classList.remove("active"); $("btnEraseMode").classList.remove("active");
@@ -1889,6 +1892,7 @@
     tempRoom.id = parsedId >= 10000 ? String(parsedId) : String(10000 + (idx >= 0 ? idx : state.rooms.length));
     tempRoom.type = $("roomType").value;
     tempRoom.weight = Math.max(0.1, parseFloat($("roomWeight").value) || 1.0);
+    tempRoom.water = Math.min(1, Math.max(0, parseFloat($("roomWater").value) || 0));
     const floors = Array.from($("roomFloorChips").querySelectorAll(".chip.active")).map((ch) => ch.dataset.val);
     tempRoom.floors = floors.length ? floors : ["universal"];
     if (idx >= 0) state.rooms[idx] = tempRoom; else state.rooms.push(tempRoom);
@@ -2102,7 +2106,7 @@
         const doors = [["left",-1,3],["top",6,-1],["right",13,3],["bottom",6,7]].map(([d,x,y], slot) => `{ISDOOR=true, GRIDX=${x}, GRIDY=${y}, SLOT=${slot}, EXISTS=${!!r.doors?.[d]}}`);
         const spawns = Object.entries(r.cells || {}).map(([p, c]) => { const sp = cellToStbSpawn(p, c);
           return `{ISDOOR=false, GRIDX=${sp.x}, GRIDY=${sp.y}, ${sp.entities.map((e) => `{TYPE=${e.type}, VARIANT=${e.variant}, SUBTYPE=${e.subtype}, WEIGHT=1}`).join(", ")}}`; });
-        return `{TYPE=5, VARIANT=${n + 1}, SUBTYPE=0, NAME="${id}", DIFFICULTY=5, WEIGHT=${parseFloat(r.weight) || 1}, WIDTH=13, HEIGHT=7, SHAPE=1, ${doors.concat(spawns).join(", ")}}`;
+        return `{TYPE=5, VARIANT=${n + 1}, SUBTYPE=0, NAME="${escapeLua(r.name || id)}", DIFFICULTY=5, WEIGHT=${parseFloat(r.weight) || 1}, WIDTH=13, HEIGHT=7, SHAPE=1, ${doors.concat(spawns).join(", ")}}`;
       });
       const img = (f) => f?.fileName ? `"gfx/ui/boss/${escapeLua(f.fileName)}"` : "nil";
       lines.push(`    StageAPI.AddBossData("${id}", { Name = "${escapeLua(en.name)}", Portrait = ${img(en.bossPortrait)}, Bossname = ${img(en.bossTitle)},`);
@@ -2237,6 +2241,7 @@
   }
   const famIcon = (it) => (it.customFam || it.familiars?.length) ? "{{Collectible8}} " : "";
   const famVariant = (f, i) => parseInt(f.fid, 10) || 900 + i;
+  const entBase = (en) => `${slugify(en.name)}_${state.entities.indexOf(en) + 1}`;
   function familiarXml(f, i) { return `  <entity anm2path="familiar_${i + 1}.anm2" baseHP="0" boss="0" champion="0" collisionDamage="${parseFloat(f.damage) || 0}" collisionMass="3" collisionRadius="10" friction="1" id="3" name="${escapeXml(f.name)}" numGridCollisionPoints="12" shadowSize="11" stageHP="0" variant="${famVariant(f, i)}"/>`; }
   function pushFamiliars(lines) {
     (state.familiars || []).forEach((f, i) => {
@@ -2457,6 +2462,7 @@
         const key = `${slugify(en.name).toUpperCase()}_${variant}`;
         const idleAnim = en.animIdle || "Idle";
         const walkAnim = en.animWalk || "";
+        const phases = en.isBoss ? (en.phases || []).filter((p) => p.hp > 0).sort((a, b) => b.hp - a.hp) : [];
         lines.push(`local ENTITY_TYPE_${key} = Isaac.GetEntityTypeByName("${escapeLua(en.name)}")`);
         lines.push(`local ENTITY_VARIANT_${key} = Isaac.GetEntityVariantByName("${escapeLua(en.name)}")`);
         lines.push(`function mod:OnNPCUpdate_${key}(npc)`);
@@ -2465,10 +2471,30 @@
         lines.push(`    local sprite = npc:GetSprite()`);
         lines.push(`    local target = npc:GetPlayerTarget()`);
         lines.push(`    local rng = npc:GetDropRNG()`);
+        if (phases.length) {
+          const all = [{ attacks: en.baseAtk, order: en.attackOrder, idle: idleAnim, walk: walkAnim }, ...phases];
+          const names = (k, d) => all.map((p) => `"${escapeLua(p[k] || d)}"`).join(", ");
+          lines.push(`    data.phase = data.phase or 1`);
+          phases.forEach((p, i) => {
+            lines.push(`    if data.phase < ${i + 2} and npc.HitPoints < ${parseFloat(p.hp)} then`, `        data.phase = ${i + 2}`, `        data.atkIdx = 0`, `        data.isAttacking = false`, `        data.attackAnim = nil`, `        data.burst = nil`, `        data.queue = {}`, `        data.dash = 0`, `        data.atkTimer = nil`,
+              `        data.roamDir, data.roamT, data.paused, data.bx, data.card = nil, nil, nil, nil, nil`,
+              `        for _, laser in ipairs(Isaac.FindByType(EntityType.ENTITY_LASER, -1, -1)) do`, `            if laser.SpawnerEntity and GetPtrHash(laser.SpawnerEntity) == GetPtrHash(npc) then laser:Remove() end`, `        end`);
+            if (p.anim) lines.push(`        data.change = "${escapeLua(p.anim)}"`, `        data.changeFrames = 0`, `        sprite:Play(data.change, true)`);
+            lines.push(`    end`);
+          });
+          lines.push(`    if data.change then`, `        data.changeFrames = data.changeFrames + 1`, `        npc.Velocity = Vector.Zero`,
+            `        if sprite:IsFinished(data.change) or not sprite:IsPlaying(data.change) or data.changeFrames > 90 then data.change = nil else return end`, `    end`,
+            `    local idleA = ({ ${names("idle", idleAnim)} })[data.phase]`, `    local walkA = ({ ${names("walk", walkAnim || idleAnim)} })[data.phase]`);
+        }
         if (en.size && en.size !== 1) lines.push(`    npc.SpriteScale = Vector(${en.size}, ${en.size})`);
         if (en.flying) lines.push(`    npc.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS`);
 
         lines.push(`    if (data.dash or 0) > 0 then data.dash = data.dash - 1 else`);
+        const moves = [en];
+        phases.forEach((p) => { const prev = moves[moves.length - 1]; moves.push({ ...en, moveType: p.move || prev.moveType, moveSpeed: parseFloat(p.speed) > 0 ? parseFloat(p.speed) : prev.moveSpeed }); });
+        const anyMoves = moves.some((m) => m.moveType !== "static");
+        moves.forEach((en, pi) => {
+        if (phases.length) lines.push(`    ${pi ? "elseif" : "if"} data.phase == ${pi + 1} then`);
         if (en.moveType === "chase") {
           lines.push(`    if target then`);
           lines.push(`        local dir = (target.Position - npc.Position):Normalized()`);
@@ -2491,6 +2517,20 @@
           lines.push(`    else`);
           lines.push(`        npc.Velocity = npc.Velocity * 0.85 + data.roamDir * ${(en.moveSpeed * 0.5).toFixed(2)}`);
           lines.push(`    end`);
+        } else if (en.moveType === "cardinal") {
+          lines.push(`    data.cardT = (data.cardT or 0) - 1`);
+          lines.push(`    if data.cardT <= 0 or not data.card or npc:CollidesWithGrid() then`);
+          lines.push(`        local dirs = { Vector(1, 0), Vector(-1, 0), Vector(0, 1), Vector(0, -1) }`);
+          lines.push(`        local d = dirs[rng:RandomInt(4) + 1]`);
+          lines.push(`        local t = npc:GetPlayerTarget()`);
+          lines.push(`        if t and rng:RandomFloat() < 0.5 then`);
+          lines.push(`            local diff = t.Position - npc.Position`);
+          lines.push(`            if math.abs(diff.X) > math.abs(diff.Y) then d = Vector(diff.X > 0 and 1 or -1, 0) else d = Vector(0, diff.Y > 0 and 1 or -1) end`);
+          lines.push(`        end`);
+          lines.push(`        data.card = d`);
+          lines.push(`        data.cardT = 25 + rng:RandomInt(35)`);
+          lines.push(`    end`);
+          lines.push(`    npc.Velocity = npc.Velocity * 0.7 + data.card * ${(en.moveSpeed * 1.1).toFixed(2)}`);
         } else if (en.moveType === "bounce") {
           const sp = (en.moveSpeed * 2.5).toFixed(2);
           lines.push(`    if not data.bx then`);
@@ -2504,6 +2544,8 @@
         } else {
           lines.push(`    npc.Velocity = Vector.Zero`);
         }
+        });
+        if (phases.length) lines.push(`    end`);
 
         lines.push(`    end`);
         if (en.faceLeft) {
@@ -2530,15 +2572,16 @@
         lines.push(`            data.attackFrames = 0`);
         lines.push(`        end`);
         lines.push(`    else`);
-        if (walkAnim && en.moveType !== "static") {
+        const q = (name, v) => phases.length ? v : `"${escapeLua(name)}"`;
+        if ((walkAnim || phases.some((p) => p.walk)) && anyMoves) {
           lines.push(`        if npc.Velocity:Length() > 0.35 then`);
-          lines.push(`            if not sprite:IsPlaying("${escapeLua(walkAnim)}") then sprite:Play("${escapeLua(walkAnim)}", false) end`);
-          lines.push(`        elseif not sprite:IsPlaying("${escapeLua(idleAnim)}") then`);
-          lines.push(`            sprite:Play("${escapeLua(idleAnim)}", false)`);
+          lines.push(`            if not sprite:IsPlaying(${q(walkAnim, "walkA")}) then sprite:Play(${q(walkAnim, "walkA")}, false) end`);
+          lines.push(`        elseif not sprite:IsPlaying(${q(idleAnim, "idleA")}) then`);
+          lines.push(`            sprite:Play(${q(idleAnim, "idleA")}, false)`);
           lines.push(`        end`);
         } else if (idleAnim) {
-          lines.push(`        if not sprite:IsPlaying("${escapeLua(idleAnim)}") then`);
-          lines.push(`            sprite:Play("${escapeLua(idleAnim)}", false)`);
+          lines.push(`        if not sprite:IsPlaying(${q(idleAnim, "idleA")}) then`);
+          lines.push(`            sprite:Play(${q(idleAnim, "idleA")}, false)`);
           lines.push(`        end`);
         }
         lines.push(`    end`);
@@ -2555,6 +2598,11 @@
         lines.push(`        b.left = b.left - 1`);
         lines.push(`        if b.left <= 0 then data.burst = nil end`);
         lines.push(`    end`);
+        const nAtk = (en.attacks || []).length;
+        const atkList = (txt) => { const l = String(txt || "").split(",").map((x) => parseInt(x, 10)).filter((x) => x >= 1 && x <= nAtk); return l.length ? l : [...Array(nAtk).keys()].map((x) => x + 1); };
+        if (en.creep) lines.push(`    if npc.Velocity:Length() > 0.5 and npc.FrameCount % 6 == 0 then`,
+          `        local creep = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.${en.creep}, 0, npc.Position, Vector.Zero, npc):ToEffect()`,
+          `        creep:SetTimeout(${Math.max(1, Math.round((en.creepTime || 2) * 30))})`, `    end`);
         if (en.useCustomLua && usable(en.customLua)) {
           lines.push(userCode(`enemy_${state.entities.indexOf(en) + 1}`, en.customLua, "npc, target, rng, sprite, data"));
         } else if (en.attacks && en.attacks.length) {
@@ -2562,7 +2610,12 @@
           lines.push(`    if not data.isAttacking then data.atkTimer = data.atkTimer - 1 end`);
           lines.push(`    if data.atkTimer <= 0 and not data.isAttacking then`);
           lines.push(`        local atkCount = ${en.attacks.length}`);
-          if (en.attackOrder === "random") {
+          if (phases.length) {
+            const all = [{ attacks: en.baseAtk, order: en.attackOrder }, ...phases];
+            lines.push(`        local lists = { ${all.map((p) => `{ ${atkList(p.attacks).join(", ")} }`).join(", ")} }`,
+              `        local list = lists[data.phase]`, `        local random = ({ ${all.map((p) => p.order === "random").join(", ")} })[data.phase]`,
+              `        data.atkIdx = ((data.atkIdx or 0) % #list) + 1`, `        local idx = list[random and (rng:RandomInt(#list) + 1) or data.atkIdx]`);
+          } else if (en.attackOrder === "random") {
             lines.push(`        local idx = rng:RandomInt(atkCount) + 1`);
           } else {
             lines.push(`        data.atkIdx = ((data.atkIdx or 0) % atkCount) + 1`);
@@ -2757,6 +2810,16 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
       `            room:RemoveGridEntity(i, 0, false)`, `            room:Update()`, `            room:SpawnGridEntity(i, GridEntityType.GRID_ROCK, 0, i + 1, 0)`, `        end`, `    end`, `end`,
       `mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.LockRocks)`, ``);
     pushTears(lines); pushMusic(lines); pushTrinkets(lines); pushAllies(lines); pushConsumables(lines); pushFamiliars(lines);
+    const wet = state.rooms.filter((r) => r.water > 0);
+    if (wet.length) lines.push(`local WATER = { ${wet.map((r) => `["${escapeLua(r.name)}"] = ${r.water}`).join(", ")} }`,
+      `local function waterColor()`, `    local level = Game():GetLevel()`, `    local s, t = level:GetStage(), level:GetStageType()`,
+      `    if s <= 2 and t == 5 then return KColor(0.35, 0.22, 0.1, 1) end`, `    if s >= 7 and s <= 8 and (t == 2 or t >= 4) then return KColor(0.45, 0.03, 0.03, 1) end`,
+      `    if s >= 3 and s <= 4 and t == 2 then return KColor(0.1, 0.2, 0.35, 1) end`, `    return KColor(0.2, 0.35, 0.5, 1)`, `end`,
+      `function mod:RoomWater()`, `    local room = Game():GetRoom()`, `    if room:GetFrameCount() ~= 2 then return end`,
+      `    local data = Game():GetLevel():GetCurrentRoomDesc().Data`, `    local name = data and data.Name`,
+      `    local custom = StageAPI and StageAPI.GetCurrentRoom and StageAPI.GetCurrentRoom()`, `    if custom and custom.Layout then name = custom.Layout.Name end`,
+      `    if not WATER[name] then return end`, `    room:SetWaterColor(waterColor())`, `    room:SetWaterColorMultiplier(KColor(1, 1, 1, 1))`, `    room:SetWaterAmount(WATER[name])`, `end`,
+      `mod:AddCallback(ModCallbacks.MC_POST_UPDATE, mod.RoomWater)`, ``);
     const eidItems = state.items.filter((it) => it.eidEn || it.eidEs);
     if (eidItems.length) {
       lines.push(`if EID then`);
@@ -2893,22 +2956,12 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
     while ((m = re.exec(xmlText || "")) !== null) { if (!names.includes(m[1])) names.push(m[1]); }
     return names;
   }
-  function rewriteAnm2SpritesheetPaths(xmlText, spriteFileName) {
+  function rewriteAnm2SpritesheetPaths(xmlText, spriteFileName, originalName = spriteFileName) {
     if (!xmlText || !spriteFileName) return xmlText || "";
-    if ((xmlText.match(/<Spritesheet\b/g) || []).length > 1) return xmlText;
-    try {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(xmlText, "text/xml");
-      if (doc.querySelector("parsererror")) {
-        return xmlText.replace(/(<Spritesheet\b[^>]*\bPath=")[^"]*(")/gi, `$1${spriteFileName}$2`);
-      }
-      doc.querySelectorAll("Spritesheet").forEach((el) => {
-        el.setAttribute("Path", spriteFileName);
-      });
-      return new XMLSerializer().serializeToString(doc);
-    } catch (e) {
-      return xmlText.replace(/(<Spritesheet\b[^>]*\bPath=")[^"]*(")/gi, `$1${spriteFileName}$2`);
-    }
+    const re = /(<Spritesheet\b[^>]*?\bPath=")([^"]*)(")/g, base = (p) => p.split(/[\\/]/).pop(), same = (p) => base(p).toLowerCase() === String(originalName).toLowerCase();
+    const paths = [...xmlText.matchAll(re)].map((m) => m[2]), hit = paths.some(same);
+    let n = 0;
+    return xmlText.replace(re, (m, a, p, b) => { const main = paths.length === 1 || (hit ? same(p) : n === 0); n++; return a + (main ? escapeXml(spriteFileName) : base(p)) + b; });
   }
 
   function populateAnimSelect(selId, selectedVal, allowNone) {
@@ -3006,7 +3059,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
 
   function openEntityModal(index) {
     populateSoundSelect(""); $("entDeathSfx").innerHTML = $("atkSound").innerHTML; $("entDeathFx").value = ""; $("entDeathId").value = "13.0.0"; $("entDeathCount").value = "3";
-    $("entSize").value = "1"; tempMusic = null; showMusic(); $("entDeathSfx").value = ""; tempDeathSound = null; showDeathSound();
+    $("entSize").value = "1"; $("entCreep").value = ""; $("entCreepTime").value = "2"; $("entBaseAtk").value = ""; showPhases([]); tempMusic = null; showMusic(); $("entDeathSfx").value = ""; tempDeathSound = null; showDeathSound();
     $("editEntityIndex").value = String(index); $("entityModalBody").scrollTop = 0;
     if (index >= 0) {
       const en = state.entities[index];
@@ -3032,7 +3085,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
       $("entUseCustomLua").checked = !!en.useCustomLua; $("entCustomLua").value = en.customLua || "";
       tempEntAttacks = (en.attacks || []).map((a) => ({ ...a }));
       $("entDeathFx").value = en.deathFx || ""; $("entDeathId").value = en.deathId || "13.0.0"; $("entDeathCount").value = String(en.deathCount ?? 3);
-      $("entSize").value = String(en.size || 1); tempMusic = en.music || null; showMusic(); $("entDeathSfx").value = en.deathSfx || ""; tempDeathSound = en.deathSound || null; showDeathSound();
+      $("entSize").value = String(en.size || 1); $("entCreep").value = en.creep || ""; $("entCreepTime").value = String(en.creepTime || 2); $("entBaseAtk").value = en.baseAtk || ""; showPhases(en.phases || []); tempMusic = en.music || null; showMusic(); $("entDeathSfx").value = en.deathSfx || ""; tempDeathSound = en.deathSound || null; showDeathSound();
       $("entRewardMode").value = en.rewardMode || "boss_pool"; $("entRewardPool").value = en.rewardPool || "treasure";
       $("entRewardSpecific").value = en.rewardSpecific || "";
     } else {
@@ -3092,7 +3145,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
       intervalMax: Math.max(0.1, parseFloat($("entIntervalMax").value) || 4.0),
       useCustomLua: $("entUseCustomLua").checked,
       customLua: $("entCustomLua").value,
-      music: tempMusic, size: parseFloat($("entSize").value) || 1, deathSfx: $("entDeathSfx").value, deathSound: tempDeathSound,
+      music: tempMusic, creep: $("entCreep").value, creepTime: parseFloat($("entCreepTime").value) || 2, baseAtk: $("entBaseAtk").value.trim(), phases: readPhases(), size: parseFloat($("entSize").value) || 1, deathSfx: $("entDeathSfx").value, deathSound: tempDeathSound,
       deathFx: $("entDeathFx").value, deathId: $("entDeathId").value.trim(), deathCount: Math.max(1, parseInt($("entDeathCount").value, 10) || 1),
       attacks: tempEntAttacks.map((a) => ({ ...a })),
       rewardMode: $("entRewardMode").value,
@@ -3195,7 +3248,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
     const lines = [`<entities anm2root="gfx/monsters/" version="5">`];
     let bossCounter = 100;
     state.entities.forEach((en) => {
-      const anm2Path = normalizeAnm2Name(en.anm2?.fileName, `${slugify(en.name)}.anm2`);
+      const anm2Path = `${entBase(en)}.anm2`;
       const explicitVariant = (en.variant !== undefined && en.variant !== null && String(en.variant).trim() !== "" && !isNaN(parseInt(en.variant, 10))) ? parseInt(en.variant, 10) : 0;
       const attrs = [
         `id="${escapeXml(en.id)}"`, `variant="${explicitVariant}"`,
@@ -3329,14 +3382,11 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
     if (state.entities.length) {
       files.push({ path: `${dir}/content/entities2.xml`, content: generateEntitiesXml() });
       state.entities.forEach((en) => {
-        if (en.sprite?.dataUrl) files.push({ path: `${dir}/resources/gfx/monsters/${en.sprite.fileName}`, content: dataUrlToBytes(en.sprite.dataUrl) });
-        if (en.anm2?.content) {
-          const spriteRef = en.sprite?.fileName || `${slugify(en.name)}.png`;
-          const patchedAnm2 = rewriteAnm2SpritesheetPaths(en.anm2.content, spriteRef);
-          const d = en.animDeath, fixed = d && d !== "Death" && !patchedAnm2.includes('Name="Death"') ? patchedAnm2.replace(`<Animation Name="${d}"`, '<Animation Name="Death"') : patchedAnm2;
-          files.push({ path: `${dir}/resources/gfx/monsters/${normalizeAnm2Name(en.anm2.fileName, `${slugify(en.name)}.anm2`)}`, content: fixed });
-        }
-        if (!en.anm2?.content && en.sprite?.dataUrl) files.push({ path: `${dir}/resources/gfx/monsters/${slugify(en.name)}.anm2`, content: autoAnm2(en.sprite) });
+        const eb = entBase(en), sheet = `${eb}.png`, png = en.sprite?.dataUrl || blankPng("#c0f");
+        files.push({ path: `${dir}/resources/gfx/monsters/${sheet}`, content: dataUrlToBytes(png) });
+        const patchedAnm2 = en.anm2?.content ? rewriteAnm2SpritesheetPaths(en.anm2.content, sheet, en.sprite?.fileName) : autoAnm2({ fileName: sheet, dataUrl: png });
+        const d = en.animDeath, fixed = d && d !== "Death" && !patchedAnm2.includes('Name="Death"') ? patchedAnm2.replace(`<Animation Name="${d}"`, '<Animation Name="Death"') : patchedAnm2;
+        files.push({ path: `${dir}/resources/gfx/monsters/${eb}.anm2`, content: fixed });
         if (en.bossPortrait?.dataUrl) files.push({ path: `${dir}/resources/gfx/ui/boss/${en.bossPortrait.fileName}`, content: dataUrlToBytes(en.bossPortrait.dataUrl) });
         if (en.bossTitle?.dataUrl) files.push({ path: `${dir}/resources/gfx/ui/boss/${en.bossTitle.fileName}`, content: dataUrlToBytes(en.bossTitle.dataUrl) });
       });
@@ -3792,6 +3842,25 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
       location.reload();
     }));
   Object.assign(EN, { "Borrar todo y empezar un proyecto nuevo": "Delete everything and start a new project" });
+  function animNames() { return [...String(tempEntAnm2?.content || "").matchAll(/<Animation Name="([^"]+)"/g)].map((m) => m[1]); }
+  function readPhases() {
+    return [...$("phaseList").children].map((row) => Object.fromEntries([...row.querySelectorAll("[data-k]")].map((el) => [el.dataset.k, el.value.trim()]))).map((p) => ({ ...p, hp: parseFloat(p.hp) || 0 }));
+  }
+  function showPhases(list) {
+    const en = state.lang === "en", names = animNames();
+    const sel = (k, label, v) => `<label>${label}<select data-k="${k}"><option value="">—</option>${[...new Set([...names, v].filter(Boolean))].map((n) => `<option ${n === v ? "selected" : ""}>${escapeXml(n)}</option>`).join("")}</select></label>`;
+    $("phaseList").innerHTML = list.map((p, i) => `<div class="sub-box"><b>${en ? "Phase" : "Fase"} ${i + 2}</b><div class="grid grid-2">
+      <label>${en ? "HP below" : "Vida menor a"}<input type="number" data-k="hp" value="${p.hp || ""}"></label>
+      <label>${en ? "Attacks" : "Ataques"}<input type="text" data-k="attacks" value="${escapeXml(p.attacks || "")}"></label>
+      <label>${en ? "Order" : "Orden"}<select data-k="order"><option value="sequential">${en ? "In order" : "En orden"}</option><option value="random" ${p.order === "random" ? "selected" : ""}>${en ? "Random" : "Aleatorio"}</option></select></label>
+      <label>${en ? "Movement type" : "Tipo de movimiento"}<select data-k="move"><option value="">${en ? "Unchanged" : "Sin cambio"}</option>${[...$("entMoveType").options].map((o) => `<option value="${o.value}" ${o.value === p.move ? "selected" : ""}>${o.textContent}</option>`).join("")}</select></label>
+      <label>${en ? "Speed (empty = unchanged)" : "Velocidad (vacío = sin cambio)"}<input type="number" min="0" step="0.1" data-k="speed" value="${p.speed || ""}"></label>
+      ${sel("idle", en ? "Idle" : "Reposo", p.idle)}${sel("walk", en ? "Walk" : "Movimiento", p.walk)}${sel("anim", en ? "Phase change" : "Cambio de fase", p.anim)}
+      </div><button type="button" class="btn" data-rm="${i}">${en ? "Remove phase" : "Quitar fase"}</button></div>`).join("");
+  }
+  $("btnAddPhase").addEventListener("click", () => showPhases([...readPhases(), {}]));
+  $("phaseList").addEventListener("click", (e) => { const i = e.target.dataset.rm; if (i !== undefined) showPhases(readPhases().filter((_, n) => n !== +i)); });
+  Object.assign(EN, {"Agua / sangre en el suelo (0 = según el juego, 1 = inundada)": "Floor water / blood (0 = game default, 1 = flooded)", "Cuatro direcciones (como Chub)": "Four directions (like Chub)", "Creep que deja al moverse": "Creep left while moving", "Ninguno": "None", "Rojo (daña)": "Red (damages)", "Verde": "Green", "Amarillo": "Yellow", "Blanco (ralentiza)": "White (slows)", "Negro (alquitrán)": "Black (tar)", "Marrón resbaladizo": "Slippery brown", "Duración del creep (seg)": "Creep duration (sec)", "Fases de boss": "Boss phases", "Escribe los números de los ataques separados por comas, en el orden deseado. Ej.: 2,3,2": "Type attack numbers separated by commas, in the order you want. E.g. 2,3,2", "Ataques de la fase inicial (vacío = todos)": "Initial phase attacks (empty = all)", "+ Añadir fase": "+ Add phase", "Vida menor a": "HP below", "Orden": "Order"});
   let fmIndex = -1, fmPng = null, fmAnm = null;
   const FM = ["name", "fid", "move", "look", "damage", "rate", "range", "speed", "idle", "walk", "shoot"], FMC = ["fly", "shoots", "homing", "piercing", "spectral"];
   function renderFamCards() {
