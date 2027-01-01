@@ -1087,6 +1087,7 @@
         <div class="field"><label for="entDeathFx">Efecto</label><select id="entDeathFx"><option value="">Ninguno</option><option value="explode">Explotar</option><option value="spawn">Generar entidades</option><option value="ring">Anillo de proyectiles</option></select></div>
         <div class="grid grid-2"><div class="field"><label for="entDeathId">ID a generar (ej. 13.0.0)</label><input type="text" id="entDeathId"></div><div class="field"><label for="entDeathCount">Cantidad</label><input type="number" id="entDeathCount" min="0" step="1" value="0"></div></div></div>
 
+      <div class="field"><label for="entWeight">Peso</label><select id="entWeight"><option value="">Automático (inmóvil si es estático)</option><option value="still">Inmóvil (no se puede empujar)</option><option value="heavy">Pesado</option><option value="normal">Normal</option><option value="light">Ligero</option><option value="slippery">Resbaladizo</option></select></div>
       <div class="grid grid-2"><div class="field"><label for="entSize">Tamaño (sprite y hitbox)</label><select id="entSize"><option value="0.5">Diminuto (50 %)</option><option value="0.75">Pequeño (75 %)</option><option value="1">Normal</option><option value="1.25">Grande (125 %)</option><option value="1.5">Muy grande (150 %)</option><option value="2">Gigante (200 %)</option></select></div>
         <div class="field"><label for="entDeathSfx">Sonido de muerte (del juego)</label><select id="entDeathSfx"></select></div></div>
       <div class="field"><label for="entMusic">Música de batalla en loop (.ogg, solo StageAPI)</label><input type="file" id="entMusic" accept=".ogg"><span class="hint" id="entMusicName"></span> <button type="button" id="entMusicClear">Quitar audio</button></div>
@@ -2242,6 +2243,8 @@
   const famIcon = (it) => (it.customFam || it.familiars?.length) ? "{{Collectible8}} " : "";
   const famVariant = (f, i) => parseInt(f.fid, 10) || 900 + i;
   const entBase = (en) => `${slugify(en.name)}_${state.entities.indexOf(en) + 1}`;
+  const isStill = (en, move) => en.weight === "still" || (!en.weight && move === "static");
+  const massOf = (en, move) => isStill(en, move) ? 100 : ({ heavy: 30, light: 4 })[en.weight] || 10;
   function familiarXml(f, i) { return `  <entity anm2path="familiar_${i + 1}.anm2" baseHP="0" boss="0" champion="0" collisionDamage="${parseFloat(f.damage) || 0}" collisionMass="3" collisionRadius="10" friction="1" id="3" name="${escapeXml(f.name)}" numGridCollisionPoints="12" shadowSize="11" stageHP="0" variant="${famVariant(f, i)}"/>`; }
   function pushFamiliars(lines) {
     (state.familiars || []).forEach((f, i) => {
@@ -2544,6 +2547,11 @@
         } else {
           lines.push(`    npc.Velocity = Vector.Zero`);
         }
+        const flags = "EntityFlag.FLAG_NO_KNOCKBACK | EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK";
+        lines.push(`    npc.Mass = ${massOf(en, en.moveType)}`);
+        if (isStill(en, en.moveType)) lines.push(`    npc:AddEntityFlags(${flags})`);
+        else if (moves.some((m) => isStill(m, m.moveType))) lines.push(`    npc:ClearEntityFlags(${flags})`);
+        if (en.weight === "slippery") lines.push(`    npc.Friction = 1.08`);
         });
         if (phases.length) lines.push(`    end`);
 
@@ -3059,7 +3067,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
 
   function openEntityModal(index) {
     populateSoundSelect(""); $("entDeathSfx").innerHTML = $("atkSound").innerHTML; $("entDeathFx").value = ""; $("entDeathId").value = "13.0.0"; $("entDeathCount").value = "3";
-    $("entSize").value = "1"; $("entCreep").value = ""; $("entCreepTime").value = "2"; $("entBaseAtk").value = ""; showPhases([]); tempMusic = null; showMusic(); $("entDeathSfx").value = ""; tempDeathSound = null; showDeathSound();
+    $("entSize").value = "1"; $("entWeight").value = ""; $("entCreep").value = ""; $("entCreepTime").value = "2"; $("entBaseAtk").value = ""; showPhases([]); tempMusic = null; showMusic(); $("entDeathSfx").value = ""; tempDeathSound = null; showDeathSound();
     $("editEntityIndex").value = String(index); $("entityModalBody").scrollTop = 0;
     if (index >= 0) {
       const en = state.entities[index];
@@ -3085,7 +3093,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
       $("entUseCustomLua").checked = !!en.useCustomLua; $("entCustomLua").value = en.customLua || "";
       tempEntAttacks = (en.attacks || []).map((a) => ({ ...a }));
       $("entDeathFx").value = en.deathFx || ""; $("entDeathId").value = en.deathId || "13.0.0"; $("entDeathCount").value = String(en.deathCount ?? 3);
-      $("entSize").value = String(en.size || 1); $("entCreep").value = en.creep || ""; $("entCreepTime").value = String(en.creepTime || 2); $("entBaseAtk").value = en.baseAtk || ""; showPhases(en.phases || []); tempMusic = en.music || null; showMusic(); $("entDeathSfx").value = en.deathSfx || ""; tempDeathSound = en.deathSound || null; showDeathSound();
+      $("entSize").value = String(en.size || 1); $("entWeight").value = en.weight || ""; $("entCreep").value = en.creep || ""; $("entCreepTime").value = String(en.creepTime || 2); $("entBaseAtk").value = en.baseAtk || ""; showPhases(en.phases || []); tempMusic = en.music || null; showMusic(); $("entDeathSfx").value = en.deathSfx || ""; tempDeathSound = en.deathSound || null; showDeathSound();
       $("entRewardMode").value = en.rewardMode || "boss_pool"; $("entRewardPool").value = en.rewardPool || "treasure";
       $("entRewardSpecific").value = en.rewardSpecific || "";
     } else {
@@ -3145,7 +3153,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
       intervalMax: Math.max(0.1, parseFloat($("entIntervalMax").value) || 4.0),
       useCustomLua: $("entUseCustomLua").checked,
       customLua: $("entCustomLua").value,
-      music: tempMusic, creep: $("entCreep").value, creepTime: parseFloat($("entCreepTime").value) || 2, baseAtk: $("entBaseAtk").value.trim(), phases: readPhases(), size: parseFloat($("entSize").value) || 1, deathSfx: $("entDeathSfx").value, deathSound: tempDeathSound,
+      music: tempMusic, creep: $("entCreep").value, creepTime: parseFloat($("entCreepTime").value) || 2, baseAtk: $("entBaseAtk").value.trim(), phases: readPhases(), weight: $("entWeight").value, size: parseFloat($("entSize").value) || 1, deathSfx: $("entDeathSfx").value, deathSound: tempDeathSound,
       deathFx: $("entDeathFx").value, deathId: $("entDeathId").value.trim(), deathCount: Math.max(1, parseInt($("entDeathCount").value, 10) || 1),
       attacks: tempEntAttacks.map((a) => ({ ...a })),
       rewardMode: $("entRewardMode").value,
@@ -3254,8 +3262,8 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
         `id="${escapeXml(en.id)}"`, `variant="${explicitVariant}"`,
         `name="${escapeXml(en.name)}"`, `baseHP="${escapeXml(en.hp)}"`,
         `stageHP="${escapeXml(en.stageHp || 0)}"`, `boss="${en.isBoss ? 1 : 0}"`,
-        `champion="0"`, `collisionDamage="1"`, `collisionMass="10"`,
-        `collisionRadius="${16 * (en.size || 1)}"`, `friction="1"`, `numGridCollisionPoints="12"`,
+        `champion="0"`, `collisionDamage="1"`, `collisionMass="${massOf(en, en.moveType)}"`,
+        `collisionRadius="${16 * (en.size || 1)}"`, `friction="${en.weight === "slippery" ? 1.08 : 1}"`, `numGridCollisionPoints="12"`,
         `shadowSize="${16 * (en.size || 1)}"`, `anm2path="${escapeXml(anm2Path)}"`
       ];
       if (en.flying) attrs.push(`gridCollision="walls"`);
@@ -3861,6 +3869,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
   $("btnAddPhase").addEventListener("click", () => showPhases([...readPhases(), {}]));
   $("phaseList").addEventListener("click", (e) => { const i = e.target.dataset.rm; if (i !== undefined) showPhases(readPhases().filter((_, n) => n !== +i)); });
   Object.assign(EN, {"Agua / sangre en el suelo (0 = según el juego, 1 = inundada)": "Floor water / blood (0 = game default, 1 = flooded)", "Cuatro direcciones (como Chub)": "Four directions (like Chub)", "Creep que deja al moverse": "Creep left while moving", "Ninguno": "None", "Rojo (daña)": "Red (damages)", "Verde": "Green", "Amarillo": "Yellow", "Blanco (ralentiza)": "White (slows)", "Negro (alquitrán)": "Black (tar)", "Marrón resbaladizo": "Slippery brown", "Duración del creep (seg)": "Creep duration (sec)", "Fases de boss": "Boss phases", "Escribe los números de los ataques separados por comas, en el orden deseado. Ej.: 2,3,2": "Type attack numbers separated by commas, in the order you want. E.g. 2,3,2", "Ataques de la fase inicial (vacío = todos)": "Initial phase attacks (empty = all)", "+ Añadir fase": "+ Add phase", "Vida menor a": "HP below", "Orden": "Order"});
+  Object.assign(EN, {"Peso": "Weight", "Automático (inmóvil si es estático)": "Automatic (immovable if static)", "Inmóvil (no se puede empujar)": "Immovable (cannot be pushed)", "Pesado": "Heavy", "Normal": "Normal", "Ligero": "Light", "Resbaladizo": "Slippery"});
   let fmIndex = -1, fmPng = null, fmAnm = null;
   const FM = ["name", "fid", "move", "look", "damage", "rate", "range", "speed", "idle", "walk", "shoot"], FMC = ["fly", "shoots", "homing", "piercing", "spectral"];
   function renderFamCards() {
