@@ -1094,6 +1094,7 @@
       <div class="field"><label for="entDeathFile">Sonido de muerte propio (.ogg, .wav, .mp3)</label><input type="file" id="entDeathFile" accept=".ogg,.wav,.mp3,audio/*"><span class="hint" id="entDeathName"></span> <button type="button" id="entDeathClear">Quitar audio</button></div>
 
       <div class="grid grid-2"><div class="field"><label for="entCreep">Creep que deja al moverse</label><select id="entCreep"><option value="">Ninguno</option><option value="CREEP_RED">Rojo (daña)</option><option value="CREEP_GREEN">Verde</option><option value="CREEP_YELLOW">Amarillo</option><option value="CREEP_WHITE">Blanco (ralentiza)</option><option value="CREEP_BLACK">Negro (alquitrán)</option><option value="CREEP_SLIPPERY_BROWN">Marrón resbaladizo</option></select></div><div class="field"><label for="entCreepTime">Duración del creep (seg)</label><input type="number" id="entCreepTime" min="0" step="0.1" value="2"></div></div><div class="sub-box"><h3 class="sub-box-title">Fases de boss</h3><span class="hint">Escribe los números de los ataques separados por comas, en el orden deseado. Ej.: 2,3,2</span><div class="field"><label for="entBaseAtk">Ataques de la fase inicial (vacío = todos)</label><input type="text" id="entBaseAtk"></div><div id="phaseList"></div><button type="button" class="btn" id="btnAddPhase">+ Añadir fase</button></div>
+      <div class="sub-box"><h3 class="sub-box-title">Cuerpo segmentado (vida compartida)</h3><label class="check-label"><input type="checkbox" id="segOn"> <span>Activar segmentos</span></label><div class="grid grid-2"><div class="field"><label for="segCount">Segmentos intermedios</label><input type="number" id="segCount" min="0" max="30" step="1"></div><div class="field"><label for="segGap">Separación (píxeles)</label><input type="number" id="segGap" min="4" step="1"></div></div><div class="grid grid-2"><div class="field"><label for="seg_head_side">Cabeza: lado (derecha)</label><select id="seg_head_side"></select></div><div class="field"><label for="seg_head_front">Cabeza: de frente</label><select id="seg_head_front"></select></div><div class="field"><label for="seg_head_back">Cabeza: de espaldas</label><select id="seg_head_back"></select></div><div class="field"><label for="seg_body_side">Cuerpo: lado (derecha)</label><select id="seg_body_side"></select></div><div class="field"><label for="seg_body_front">Cuerpo: de frente</label><select id="seg_body_front"></select></div><div class="field"><label for="seg_tail_side">Cola: lado (derecha)</label><select id="seg_tail_side"></select></div><div class="field"><label for="seg_tail_front">Cola: de frente</label><select id="seg_tail_front"></select></div><div class="field"><label for="seg_tail_back">Cola: de espaldas</label><select id="seg_tail_back"></select></div></div></div>
       <!-- Recompensa de Boss -->
       <div class="sub-box" id="entSecReward" style="display:none;">
         <h3 class="sub-box-title">Recompensa al morir (Boss)</h3>
@@ -2245,6 +2246,39 @@
   const entBase = (en) => `${slugify(en.name)}_${state.entities.indexOf(en) + 1}`;
   const isStill = (en, move) => en.weight === "still" || (!en.weight && move === "static");
   const massOf = (en, move) => isStill(en, move) ? 100 : ({ heavy: 30, light: 4 })[en.weight] || 10;
+  const segVariant = (en) => ((parseInt(en.variant, 10) || 0) + 2000) % 4096;
+  function segmentXml(en) { return `  <entity anm2path="${entBase(en)}.anm2" baseHP="${parseFloat(en.hp) || 10}" boss="0" champion="0" collisionDamage="1" collisionMass="100" collisionRadius="${13 * (en.size || 1)}" friction="1" id="${parseInt(en.id, 10)}" name="${escapeXml(en.name)} Segment" numGridCollisionPoints="12" shadowSize="${14 * (en.size || 1)}" stageHP="0" variant="${segVariant(en)}"/>`; }
+  function pushSegments(lines, en, key) {
+    const g = en.seg, count = Math.min(30, Math.max(0, parseInt(g.count, 10) || 0)), gap = parseFloat(g.gap) || Math.round(24 * (en.size || 1));
+    const set = (part) => { const side = g[`${part}_side`] || en.animIdle || "Idle", front = g[`${part}_front`] || side, back = g[`${part}_back`] || front; return `{ side = "${escapeLua(side)}", front = "${escapeLua(front)}", back = "${escapeLua(back)}" }`; };
+    const size = en.size || 1;
+    lines.push(`local SEG_${key} = { head = ${set("head")}, body = ${set("body")}, tail = ${set("tail")} }`,
+      `local function face_${key}(e, part, v)`, `    local d, s = e:GetData(), e:GetSprite()`,
+      `    if v:Length() > 0.5 then`, `        if math.abs(v.X) >= math.abs(v.Y) then d.face = "side"; d.left = v.X < 0`, `        else d.face = v.Y > 0 and "front" or "back"; d.left = false end`, `    end`,
+      `    e.FlipX = d.left == true`, `    local a = SEG_${key}[part][d.face or "front"]`, `    if not s:IsPlaying(a) then s:Play(a, true) end`, `end`,
+      `function mod:Head_${key}(npc)`, `    if npc.Variant ~= ENTITY_VARIANT_${key} then return end`, `    local data = npc:GetData()`,
+      ...(size !== 1 ? [`    npc.SpriteScale = Vector(${size}, ${size})`] : []),
+      `    if not data.segs then`, `        data.segs, data.trail = {}, {}`, `        for i = 1, ${count + 1} do`,
+      `            local seg = Isaac.Spawn(ENTITY_TYPE_${key}, ${segVariant(en)}, i, npc.Position, Vector.Zero, npc):ToNPC()`, `            seg.Parent = npc`,
+      `            seg:AddEntityFlags(EntityFlag.FLAG_NO_KNOCKBACK | EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)`, `            data.segs[i] = seg`, `        end`, `    end`,
+      `    local t = data.trail`, `    if not t[1] or t[1]:Distance(npc.Position) > 1 then table.insert(t, 1, Vector(npc.Position.X, npc.Position.Y)) end`,
+      `    while #t > ${Math.ceil((count + 2) * gap)} do table.remove(t) end`,
+      `    if not data.change and not data.isAttacking then face_${key}(npc, "head", npc.Velocity) end`, `end`,
+      `mod:AddCallback(ModCallbacks.MC_NPC_UPDATE, mod.Head_${key}, ENTITY_TYPE_${key})`,
+      `function mod:Seg_${key}(seg)`, `    if seg.Variant ~= ${segVariant(en)} then return end`, `    local head = seg.Parent`,
+      `    if not head or not head:Exists() or head:IsDead() then seg:Remove() return end`,
+      `    local t, want, last = head:GetData().trail or {}, seg.SubType * ${gap}, head.Position`, `    local goal = t[#t] or head.Position`,
+      `    for _, p in ipairs(t) do`, `        local step = last:Distance(p)`,
+      `        if step >= want and step > 0 then goal = last + (p - last) * (want / step) break end`, `        want, last = want - step, p`, `    end`,
+      `    seg.Velocity = goal - seg.Position`, ...(size !== 1 ? [`    seg.SpriteScale = Vector(${size}, ${size})`] : []),
+      `    face_${key}(seg, seg.SubType == ${count + 1} and "tail" or "body", seg.Velocity)`, `end`,
+      `mod:AddCallback(ModCallbacks.MC_NPC_UPDATE, mod.Seg_${key}, ENTITY_TYPE_${key})`,
+      `function mod:SegHit_${key}(ent, amount, flags, source, countdown)`, `    if ent.Variant ~= ${segVariant(en)} then return end`,
+      `    local head = ent.Parent`, `    if head and head:Exists() then`, `        local d, frame = head:GetData(), Game():GetFrameCount()`,
+      `        local who = source.Entity and GetPtrHash(source.Entity) or 0`, `        d.hits = d.hits or {}`,
+      `        if d.hits[who] ~= frame then`, `            d.hits[who] = frame`, `            head:TakeDamage(amount, flags, source, countdown)`, `        end`, `    end`, `    return false`, `end`,
+      `mod:AddCallback(ModCallbacks.MC_ENTITY_TAKE_DMG, mod.SegHit_${key}, ENTITY_TYPE_${key})`, ``);
+  }
   function familiarXml(f, i) { return `  <entity anm2path="familiar_${i + 1}.anm2" baseHP="0" boss="0" champion="0" collisionDamage="${parseFloat(f.damage) || 0}" collisionMass="3" collisionRadius="10" friction="1" id="3" name="${escapeXml(f.name)}" numGridCollisionPoints="12" shadowSize="11" stageHP="0" variant="${famVariant(f, i)}"/>`; }
   function pushFamiliars(lines) {
     (state.familiars || []).forEach((f, i) => {
@@ -2581,7 +2615,8 @@
         lines.push(`        end`);
         lines.push(`    else`);
         const q = (name, v) => phases.length ? v : `"${escapeLua(name)}"`;
-        if ((walkAnim || phases.some((p) => p.walk)) && anyMoves) {
+        if (en.seg?.on) { /* las animaciones por direccion van aparte */ }
+        else if ((walkAnim || phases.some((p) => p.walk)) && anyMoves) {
           lines.push(`        if npc.Velocity:Length() > 0.35 then`);
           lines.push(`            if not sprite:IsPlaying(${q(walkAnim, "walkA")}) then sprite:Play(${q(walkAnim, "walkA")}, false) end`);
           lines.push(`        elseif not sprite:IsPlaying(${q(idleAnim, "idleA")}) then`);
@@ -2735,6 +2770,7 @@
         }
         lines.push(`end`);
         lines.push(`mod:AddCallback(ModCallbacks.MC_NPC_UPDATE, mod.OnNPCUpdate_${key}, ENTITY_TYPE_${key})`);
+        if (en.seg?.on) pushSegments(lines, en, key);
         lines.push(``);
         if (en.isBoss) {
           const F = { basement: [1,0], downpour: [1,4], caves: [3,0], mines: [3,4], depths: [5,0], mausoleum: [5,4], womb: [7,0], corpse: [7,4] };
@@ -3067,7 +3103,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
 
   function openEntityModal(index) {
     populateSoundSelect(""); $("entDeathSfx").innerHTML = $("atkSound").innerHTML; $("entDeathFx").value = ""; $("entDeathId").value = "13.0.0"; $("entDeathCount").value = "3";
-    $("entSize").value = "1"; $("entWeight").value = ""; $("entCreep").value = ""; $("entCreepTime").value = "2"; $("entBaseAtk").value = ""; showPhases([]); tempMusic = null; showMusic(); $("entDeathSfx").value = ""; tempDeathSound = null; showDeathSound();
+    $("entSize").value = "1"; $("entWeight").value = ""; $("entCreep").value = ""; $("entCreepTime").value = "2"; $("entBaseAtk").value = ""; showPhases([]); showSeg({}); tempMusic = null; showMusic(); $("entDeathSfx").value = ""; tempDeathSound = null; showDeathSound();
     $("editEntityIndex").value = String(index); $("entityModalBody").scrollTop = 0;
     if (index >= 0) {
       const en = state.entities[index];
@@ -3093,7 +3129,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
       $("entUseCustomLua").checked = !!en.useCustomLua; $("entCustomLua").value = en.customLua || "";
       tempEntAttacks = (en.attacks || []).map((a) => ({ ...a }));
       $("entDeathFx").value = en.deathFx || ""; $("entDeathId").value = en.deathId || "13.0.0"; $("entDeathCount").value = String(en.deathCount ?? 3);
-      $("entSize").value = String(en.size || 1); $("entWeight").value = en.weight || ""; $("entCreep").value = en.creep || ""; $("entCreepTime").value = String(en.creepTime || 2); $("entBaseAtk").value = en.baseAtk || ""; showPhases(en.phases || []); tempMusic = en.music || null; showMusic(); $("entDeathSfx").value = en.deathSfx || ""; tempDeathSound = en.deathSound || null; showDeathSound();
+      $("entSize").value = String(en.size || 1); $("entWeight").value = en.weight || ""; $("entCreep").value = en.creep || ""; $("entCreepTime").value = String(en.creepTime || 2); $("entBaseAtk").value = en.baseAtk || ""; showPhases(en.phases || []); showSeg(en.seg || {}); tempMusic = en.music || null; showMusic(); $("entDeathSfx").value = en.deathSfx || ""; tempDeathSound = en.deathSound || null; showDeathSound();
       $("entRewardMode").value = en.rewardMode || "boss_pool"; $("entRewardPool").value = en.rewardPool || "treasure";
       $("entRewardSpecific").value = en.rewardSpecific || "";
     } else {
@@ -3153,7 +3189,7 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
       intervalMax: Math.max(0.1, parseFloat($("entIntervalMax").value) || 4.0),
       useCustomLua: $("entUseCustomLua").checked,
       customLua: $("entCustomLua").value,
-      music: tempMusic, creep: $("entCreep").value, creepTime: parseFloat($("entCreepTime").value) || 2, baseAtk: $("entBaseAtk").value.trim(), phases: readPhases(), weight: $("entWeight").value, size: parseFloat($("entSize").value) || 1, deathSfx: $("entDeathSfx").value, deathSound: tempDeathSound,
+      music: tempMusic, creep: $("entCreep").value, creepTime: parseFloat($("entCreepTime").value) || 2, baseAtk: $("entBaseAtk").value.trim(), phases: readPhases(), seg: readSeg(), weight: $("entWeight").value, size: parseFloat($("entSize").value) || 1, deathSfx: $("entDeathSfx").value, deathSound: tempDeathSound,
       deathFx: $("entDeathFx").value, deathId: $("entDeathId").value.trim(), deathCount: Math.max(1, parseInt($("entDeathCount").value, 10) || 1),
       attacks: tempEntAttacks.map((a) => ({ ...a })),
       rewardMode: $("entRewardMode").value,
@@ -3439,6 +3475,8 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
       else files.push({ path, content: `<entities anm2root="gfx/monsters/" version="5">\n${xml}\n` });
     }
     Object.entries(userFiles).forEach(([path, content]) => files.push({ path: `${dir}/${path}`, content }));
+    const segmented = state.entities.filter((e) => e.seg?.on);
+    if (segmented.length) { const x = files.find((f) => f.path === `${dir}/content/entities2.xml`); if (x) x.content = x.content.replace("</entities>", () => `${segmented.map(segmentXml).join("\n")}\n</entities>`); }
     return { dir, files };
   }
   async function exportModZip() {
@@ -3870,6 +3908,16 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, mod.ReplaceBoss)
   $("phaseList").addEventListener("click", (e) => { const i = e.target.dataset.rm; if (i !== undefined) showPhases(readPhases().filter((_, n) => n !== +i)); });
   Object.assign(EN, {"Agua / sangre en el suelo (0 = según el juego, 1 = inundada)": "Floor water / blood (0 = game default, 1 = flooded)", "Cuatro direcciones (como Chub)": "Four directions (like Chub)", "Creep que deja al moverse": "Creep left while moving", "Ninguno": "None", "Rojo (daña)": "Red (damages)", "Verde": "Green", "Amarillo": "Yellow", "Blanco (ralentiza)": "White (slows)", "Negro (alquitrán)": "Black (tar)", "Marrón resbaladizo": "Slippery brown", "Duración del creep (seg)": "Creep duration (sec)", "Fases de boss": "Boss phases", "Escribe los números de los ataques separados por comas, en el orden deseado. Ej.: 2,3,2": "Type attack numbers separated by commas, in the order you want. E.g. 2,3,2", "Ataques de la fase inicial (vacío = todos)": "Initial phase attacks (empty = all)", "+ Añadir fase": "+ Add phase", "Vida menor a": "HP below", "Orden": "Order"});
   Object.assign(EN, {"Peso": "Weight", "Automático (inmóvil si es estático)": "Automatic (immovable if static)", "Inmóvil (no se puede empujar)": "Immovable (cannot be pushed)", "Pesado": "Heavy", "Normal": "Normal", "Ligero": "Light", "Resbaladizo": "Slippery"});
+  const SEGK = ["head_side", "head_front", "head_back", "body_side", "body_front", "tail_side", "tail_front", "tail_back"];
+  let segValues = {};
+  function fillSeg() {
+    const names = animNames();
+    SEGK.forEach((k) => { const el = $("seg_" + k), v = el.value || segValues[k] || ""; el.innerHTML = '<option value="">—</option>' + [...new Set([...names, v].filter(Boolean))].map((n) => `<option value="${escapeXml(n)}">${escapeXml(n)}</option>`).join(""); el.value = v; });
+  }
+  function showSeg(g) { segValues = g; $("segOn").checked = !!g.on; $("segCount").value = String(g.count ?? 2); $("segGap").value = String(g.gap || 24); SEGK.forEach((k) => { $("seg_" + k).innerHTML = ""; }); fillSeg(); }
+  function readSeg() { return { on: $("segOn").checked, count: Math.min(30, Math.max(0, parseInt($("segCount").value, 10) || 0)), gap: parseFloat($("segGap").value) || 24, ...Object.fromEntries(SEGK.map((k) => [k, $("seg_" + k).value])) }; }
+  SEGK.forEach((k) => $("seg_" + k).addEventListener("focus", fillSeg));
+  Object.assign(EN, {"Cuerpo segmentado (vida compartida)": "Segmented body (shared health)", "Activar segmentos": "Enable segments", "Segmentos intermedios": "Middle segments", "Separación (píxeles)": "Spacing (pixels)", "Cabeza: lado (derecha)": "Head: side (right)", "Cabeza: de frente": "Head: front", "Cabeza: de espaldas": "Head: back", "Cuerpo: lado (derecha)": "Body: side (right)", "Cuerpo: de frente": "Body: front", "Cola: lado (derecha)": "Tail: side (right)", "Cola: de frente": "Tail: front", "Cola: de espaldas": "Tail: back"});
   let fmIndex = -1, fmPng = null, fmAnm = null;
   const FM = ["name", "fid", "move", "look", "damage", "rate", "range", "speed", "idle", "walk", "shoot"], FMC = ["fly", "shoots", "homing", "piercing", "spectral"];
   function renderFamCards() {
